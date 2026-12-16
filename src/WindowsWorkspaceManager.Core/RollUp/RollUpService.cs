@@ -7,10 +7,13 @@ namespace WindowsWorkspaceManager.Core.RollUp;
 /// Window shade (roll-up) + hover peek state. Rolling resizes a window to
 /// DPI-scaled title-bar height via the border-compensated mover, remembering
 /// its full rect; dragging a rolled window keeps the remembered rect in sync
-/// (position/width follow, height stays rolled); manually resizing a rolled
-/// window back to full height is treated as an explicit unroll. Peek
-/// temporarily expands to the remembered rect while hovered. All placement
-/// goes through <see cref="WindowMover"/> (flush, DPI-safe, NOACTIVATE).
+/// (position/width follow, height stays rolled). Apps may clamp the target
+/// to their minimum height (synchronously, or asynchronously like Firefox/
+/// Gecko settling after placement) — any settled height below the original
+/// still counts as rolled; only manual growth *past* the original height is
+/// treated as an explicit unroll. Peek temporarily expands to the remembered
+/// rect while hovered. All placement goes through <see cref="WindowMover"/>
+/// (flush, DPI-safe, NOACTIVATE).
 /// </summary>
 public sealed class RollUpService
 {
@@ -58,6 +61,8 @@ public sealed class RollUpService
         // well above the title-bar target and clamp the resize. Remember
         // the ACTUAL rolled height, or Sync would read the clamp as a
         // manual resize and forget the state — making unroll impossible.
+        // (Firefox/Gecko settles asynchronously after this read; Sync then
+        // learns the settled height — see SyncFromLocationChange.)
         if (TryGetVisualBounds(handle, out var afterRoll))
             state.RolledHeight = afterRoll.Height;
         return true;
@@ -104,13 +109,20 @@ public sealed class RollUpService
         if (!_rolled.TryGetValue(handle, out var state)) return;
         if (!TryGetVisualBounds(handle, out var current)) return;
 
-        if (_peeked.Contains(handle) || !IsManualUnroll(current.Height, state.RolledHeight, state.Original.Height))
+        var isPeeked = _peeked.Contains(handle);
+        if (isPeeked || !IsManualUnroll(current.Height, state.Original.Height))
         {
+            // Still rolled: an app may settle at a clamped/async height
+            // below the original after placement (Firefox: 653 -> 121 a
+            // beat after the resize). Learn that settled height; never
+            // let it overwrite the remembered original (losing it is what
+            // shrank unrolled windows).
+            if (!isPeeked) state.RolledHeight = current.Height;
             state.Original = SyncedOriginalRect(state.Original, current);
             return;
         }
 
-        _rolled.Remove(handle); // manual resize/expand = explicit unroll
+        _rolled.Remove(handle); // manually grown past original = explicit unroll
     }
 
     public void Forget(nint handle)
@@ -159,14 +171,19 @@ public sealed class RollUpService
         => new(current.Left, current.Top, current.Right, current.Top + original.Height);
 
     /// <summary>
-    /// True when a location change means the user manually resized/expanded
-    /// a rolled window (forget its state). False at the rolled height — the
-    /// actual height after placement, which min-height apps clamp well
-    /// above the requested title-bar height — and false at the original
-    /// height (a peek expansion whose peeked flag/event is in flight).
+    /// True when a location change means the user manually grew a rolled
+    /// window past its remembered original height (forget its state; the
+    /// next toggle rolls from the new size). Every height at or below the
+    /// original keeps the state: the requested title-bar height, a
+    /// min-height clamp (Explorer/VS Code), an async settle below the
+    /// original (Firefox/Gecko), a peek expansion at the original height,
+    /// or a manual resize to an intermediate height (the toggle then
+    /// restores the original). Location-change events carry no origin, so
+    /// "below original" must be treated as still-rolled — mistaking an
+    /// app's own settle for a manual resize loses the original rect.
     /// </summary>
-    public static bool IsManualUnroll(int currentHeight, int rolledHeight, int originalHeight)
-        => currentHeight != rolledHeight && currentHeight != originalHeight;
+    public static bool IsManualUnroll(int currentHeight, int originalHeight)
+        => currentHeight > originalHeight;
 
     public static bool ContainsPoint(WindowRect rect, int x, int y)
         => x >= rect.Left && x < rect.Right && y >= rect.Top && y < rect.Bottom;

@@ -16,6 +16,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - `Ctrl+Alt+R` was missing from the Help & Hotkeys table (and had no
   Roll-up & Peek section) and from the Settings hotkey hints — the
   Settings Roll/unroll button and hotkey themselves always worked.
+- Firefox/Gecko settles *asynchronously* after a roll (653px → ~121px a
+  beat after placement, its chrome minimum): that settle was likewise
+  misread as a manual resize, so the next press re-rolled from the
+  clamped height and overwrote the remembered original — unrolling
+  afterwards restored the ~121px clamp instead of the real size. Any
+  settled height at/below the original now keeps the rolled state (and
+  is learned as the actual rolled height); only manual growth *past*
+  the original height counts as an explicit unroll.
 
 ### Planned
 - Paused after v1.3.0 (owner-directed). Backlog: code signing,

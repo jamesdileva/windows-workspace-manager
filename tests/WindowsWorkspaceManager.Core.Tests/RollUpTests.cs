@@ -30,15 +30,17 @@ public class RollUpTests
     }
 
     [Theory]
-    [InlineData(34, 34, 493, false)]    // at requested rolled height: keep state
-    [InlineData(236, 236, 543, false)]  // Explorer min-height clamp (actual rolled height): keep state
-    [InlineData(271, 271, 472, false)]  // VS Code/Electron min-height clamp: keep state
-    [InlineData(543, 236, 543, false)]  // at original height (peek expand in flight): keep state
-    [InlineData(400, 236, 543, true)]   // manually resized between rolled and original: forget state
-    [InlineData(600, 34, 493, true)]    // manually enlarged past original: forget state
-    public void IsManualUnroll_IdentifiesManualResizeOnly(int currentHeight, int rolledHeight, int originalHeight, bool expected)
+    [InlineData(34, 493, false)]    // at requested title-bar height: keep state
+    [InlineData(236, 543, false)]   // Explorer min-height clamp: keep state
+    [InlineData(271, 472, false)]   // VS Code/Electron min-height clamp: keep state
+    [InlineData(121, 653, false)]   // Firefox async settle below original: keep state (else Original is overwritten by the clamp)
+    [InlineData(400, 543, false)]   // manually resized to an intermediate height: keep state, toggle restores original
+    [InlineData(543, 543, false)]   // at original height (peek expand): keep state
+    [InlineData(600, 493, true)]    // manually enlarged past original: forget state
+    [InlineData(800, 653, true)]    // manually enlarged past original: forget state
+    public void IsManualUnroll_OnlyForgetsWhenGrownPastOriginal(int currentHeight, int originalHeight, bool expected)
     {
-        Assert.Equal(expected, RollUpService.IsManualUnroll(currentHeight, rolledHeight, originalHeight));
+        Assert.Equal(expected, RollUpService.IsManualUnroll(currentHeight, originalHeight));
     }
 
     [Theory]

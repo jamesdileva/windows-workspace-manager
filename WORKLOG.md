@@ -5,6 +5,54 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Post-v1.3.0 fix (Firefox): async-settle roll state loss
+
+**Goal (owner-reported):** after the min-height clamp fix, Firefox still
+misbehaved — first roll left "a little space" under the address bar,
+the next press fully rolled instead of unrolling, and the eventual
+unroll restored the wrong (tiny) size.
+
+**Root cause (reproduced live, rect-sampled):** Firefox/Gecko adjusts
+*asynchronously* after our placement — full height 653px rolled to a
+settled 121px (its chrome minimum: tabs + address + bookmarks) a beat
+later, after `Roll()` had already read/learned the immediate height.
+That settle arrived as a location change whose height matched neither
+the learned rolled height nor the original, so sync forgot the state;
+the next press re-rolled and captured the 121px clamp as the new
+"original," permanently losing the 653px size (unroll → 121px).
+Measured old-build cycle: 653 →(roll) 121 →(roll again) 34 →(unroll)
+121. Explorer/VS Code clamp synchronously, which the previous fix
+handled; Gecko's async settle needed one more rule.
+
+**Fixed (`Core.RollUp.RollUpService`):** `IsManualUnroll` is now simply
+"current height > original height." Any settled height at/below the
+original (title-bar target, sync clamp, async settle, peek, or a manual
+resize to an intermediate height) keeps the rolled state — sync learns
+it as the actual rolled height and preserves `Original` pos/width with
+its original height. Only manual growth *past* the original forgets
+state (next toggle then rolls from the new size). Semantic note:
+manually resizing a rolled window to an intermediate size no longer
+counts as an explicit unroll; the toggle restores the original.
+8 `IsManualUnroll` tests (111 total).
+
+**Verified live (real hotkeys, old build reproduced first):**
+- Firefox: 653 → roll → 121 settle → press → **Unrolled 653** ✅
+  (×2 cycles; loop ends at the exact original rect, no restore needed)
+- Explorer regression: 543 → 236 clamp → unroll 543 ✅, peek ✅
+- VS Code regression: 472 → 271 clamp → unroll 472 ✅, peek ✅
+- `dotnet build` 0 warnings; `dotnet test` 111/111 pass.
+- Republished to `artifacts/publish` (tray app exited cleanly first —
+  the running exe locks the publish output, bundle step fails otherwise).
+
+**Note on "just the title bar":** the roll target *is* the DPI-scaled
+title-bar height (34px @96dpi); apps with a higher enforced minimum
+settle there instead (Explorer 236, VS Code 271, Firefox 121) and
+`SetWindowPos` cannot go below an app's minimum. Firefox could
+momentarily sit at 34px via the old buggy double-roll — deliberately
+not pursued: that path overwrote the original rect.
+
+---
+
 ## 2026-12-16 — Post-v1.3.0 fixes: roll-up unroll + Help listing
 
 **Goal (owner-reported while testing v1.3.0):** `Ctrl+Alt+R` rolled but
