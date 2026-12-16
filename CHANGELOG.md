@@ -7,8 +7,24 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Planned
-- Post-1.0 backlog: code signing, command-line capture for relaunch fidelity,
-  roll-up/peeks (see sprint-roadmap.md).
+- Paused after v1.3.0 (owner-directed). Backlog: code signing,
+  command-line capture for relaunch fidelity, elevation helper, MSIX,
+  auto-update (see sprint-roadmap.md).
+
+## [1.3.0] - 2026-12-16
+
+Roll-Up + Peek (Sprint 8), then paused.
+
+### Added
+- `Ctrl+Alt+R` roll-up: collapses the focused window to its title bar
+  (DPI-scaled), remembering its full rect — dragging a rolled window
+  keeps the remembered rect in sync, manual resize counts as unroll,
+  maximized windows restore-then-roll, minimized windows are skipped.
+- **Peek:** hovering a rolled window's title strip temporarily expands
+  it; moving the mouse away re-collapses. (Gated 100ms cursor sampling
+  that only runs while a window is rolled — no WinEvent exists for hover.)
+- Settings Roll/unroll button; exit restores every rolled window.
+  103 unit tests.
 
 ## [1.2.0] - 2026-12-16
 

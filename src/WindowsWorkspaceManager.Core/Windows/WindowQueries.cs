@@ -28,6 +28,22 @@ public static class WindowQueries
     public static bool IsIconic(nint handle)
         => handle != 0 && PInvoke.IsIconic(ToHwnd(handle)).Value != 0;
 
+    public static bool IsZoomed(nint handle)
+        => handle != 0 && PInvoke.IsZoomed(ToHwnd(handle)).Value != 0;
+
+    public static uint GetDpiForWindow(nint handle)
+        => handle == 0 ? 0 : PInvoke.GetDpiForWindow(ToHwnd(handle));
+
+    /// <summary>Current cursor position, or (-1,-1) on failure (peek hover checks).</summary>
+    public static (int X, int Y) GetCursorPosition()
+    {
+        var point = new System.Drawing.Point();
+        unsafe
+        {
+            return PInvoke.GetCursorPos(&point).Value != 0 ? (point.X, point.Y) : (-1, -1);
+        }
+    }
+
     /// <summary>
     /// Root owner of a window (its top-level owner, itself if unowned).
     /// Dim/spotlight layers sit behind this window so owned popups, dialogs

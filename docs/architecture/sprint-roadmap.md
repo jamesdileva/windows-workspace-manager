@@ -205,11 +205,27 @@ features. (Requested by owner 2026-12-16; runs last, after Sprint 4.)
   registration is reconciled against the current exe path (a moved
   portable exe re-registers instead of silently pointing nowhere).
 
+## Sprint 8 — Roll-Up + Peek ✅ Done 2026-12-16 (v1.3.0) — then paused (owner-directed)
+
+**Goal:** Collapse a window to just its title bar ("window shade");
+hover-peek to temporarily expand it.
+
+**Scope refinements (set at sprint planning):**
+- `Ctrl+Alt+R` toggles roll-up on the focused window: resize to DPI-scaled
+  title-bar height via the existing border-compensated mover; original
+  rect remembered (and kept in sync if the rolled window is dragged).
+  Maximized windows are restored to normal first; minimized windows are
+  skipped.
+- **Peek:** while ≥1 window is rolled, a 100ms cursor check expands the
+  rolled window under the pointer and re-collapses on leave. This is the
+  one deliberate, gated exception to "no polling" — there is no WinEvent
+  for hover, and the timer only runs while rolled windows exist.
+- After this sprint the project **pauses** (owner-directed).
+
 ---
 
 ## Future / backlog (unscheduled)
 
-- Roll-up (window shade) + quick-peek thumbnails for pinned windows
 - Optional elevation helper for moving admin windows
 - Code signing / MSIX artefact if download friction warrants it
 - Auto-update (only via new ADR)

@@ -70,6 +70,8 @@ public sealed partial class SettingsWindow : Window
 
     public event Action? HelpRequested;
 
+    public event Action? RollRequested;
+
     public event Action? GroupRequested;
 
     public event Action? UngroupRequested;
@@ -152,6 +154,8 @@ public sealed partial class SettingsWindow : Window
     }
 
     private void OnHelpClicked(object sender, RoutedEventArgs e) => HelpRequested?.Invoke();
+
+    private void OnRollClicked(object sender, RoutedEventArgs e) => RollRequested?.Invoke();
 
     private void OnGroupClicked(object sender, RoutedEventArgs e) => GroupRequested?.Invoke();
 

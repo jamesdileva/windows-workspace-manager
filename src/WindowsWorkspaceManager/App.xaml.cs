@@ -7,6 +7,7 @@ using WindowsWorkspaceManager.Core.Startup;
 using WindowsWorkspaceManager.Core.Windows;
 using WindowsWorkspaceManager.Core.Workspaces;
 using WindowsWorkspaceManager.Focus;
+using WindowsWorkspaceManager.RollUp;
 using WindowsWorkspaceManager.Tabs;
 using WindowsWorkspaceManager.Tray;
 
@@ -27,6 +28,7 @@ public partial class App : Application
     private const int HotkeyIdCapture = 19;
     private const int HotkeyIdGroupWithPrevious = 20;
     private const int HotkeyIdUngroupForeground = 21;
+    private const int HotkeyIdToggleRollUp = 22;
 
     private Mutex? _mutex;
     private SettingsWindow? _settings;
@@ -37,6 +39,7 @@ public partial class App : Application
     private FocusController? _focus;
     private WorkspaceService? _workspaces;
     private TabGroupController? _tabs;
+    private RollUpController? _rollup;
     private HelpWindow? _help;
 
     private AppSettings _appSettings = new();
@@ -114,6 +117,7 @@ public partial class App : Application
         _settings.CaptureRequested += (name, closeUnlisted) => CaptureWorkspace(name, closeUnlisted);
         _settings.RestoreRequested += index => _ = RestoreProfileByIndexAsync(index);
         _settings.DeleteWorkspaceRequested += index => DeleteWorkspace(index);
+        _settings.RollRequested += () => ToggleRollUp(_lastExternalForeground);
         _settings.GroupRequested += () => _tabs?.GroupWindows(_lastExternalForeground, _previousExternalForeground);
         _settings.UngroupRequested += () => _tabs?.Ungroup(_lastExternalForeground);
         _settings.StartWithWindowsChanged += enabled => SetStartWithWindows(enabled);
@@ -139,6 +143,8 @@ public partial class App : Application
                 _tabs?.GroupWindows(WindowQueries.GetForegroundWindowHandle(), _previousExternalForeground);
             else if (id == HotkeyIdUngroupForeground)
                 _tabs?.Ungroup(WindowQueries.GetForegroundWindowHandle());
+            else if (id == HotkeyIdToggleRollUp)
+                ToggleRollUp(WindowQueries.GetForegroundWindowHandle());
         };
         _hotkeyHook.Install();
 
@@ -151,8 +157,10 @@ public partial class App : Application
         RegisterHotkeyOrWarn("Ctrl+Alt+Shift+S", HotkeyIdCapture);
         RegisterHotkeyOrWarn("Ctrl+Alt+Shift+T", HotkeyIdGroupWithPrevious);
         RegisterHotkeyOrWarn("Ctrl+Alt+Shift+G", HotkeyIdUngroupForeground);
+        RegisterHotkeyOrWarn("Ctrl+Alt+R", HotkeyIdToggleRollUp);
 
         _tabs = new TabGroupController(message => FileLogger.Info(message));
+        _rollup = new RollUpController();
 
         _focus = new FocusController(message => FileLogger.Info(message));
         _focus.StateChanged += message =>
@@ -195,6 +203,7 @@ public partial class App : Application
             CloseOverlay(hwnd);
             _focus?.OnWindowDestroyed(hwnd);
             _tabs?.OnWindowDestroyed(hwnd);
+            _rollup?.Forget(hwnd);
         };
         _tracker.WindowLocationChanged += hwnd =>
         {
@@ -205,6 +214,7 @@ public partial class App : Application
                 overlay.MoveTo(bounds);
             }
             _tabs?.OnLocationChanged(hwnd);
+            _rollup?.Sync(hwnd);
         };
         _tracker.Start();
         _workspaces = new WorkspaceService(_tracker, _pins, _ghosts, message => FileLogger.Info(message));
@@ -314,6 +324,30 @@ public partial class App : Application
         var info = WindowQueries.GetWindowInfo(handle);
         FileLogger.Info($"Ghost toggle 0x{handle:X} '{info?.Title}' -> ghosted={ghosted}.");
         _settings?.SetStatus(ghosted ? $"Ghost on: {info?.Title} (clicks pass through)" : $"Ghost off: {info?.Title}");
+    }
+
+    private void ToggleRollUp(nint handle)
+    {
+        if (handle == 0 || !WindowQueries.IsWindow(handle) || _rollup is null)
+        {
+            FileLogger.Info("Roll-up toggle ignored: no foreground window.");
+            return;
+        }
+
+        var wasRolled = _rollup.IsRolled(handle);
+        var ok = _rollup.Toggle(handle);
+        var title = WindowQueries.GetWindowInfo(handle)?.Title ?? "window";
+        if (ok)
+        {
+            var message = wasRolled ? $"Unrolled: {title}" : $"Rolled up: {title} (hover it to peek)";
+            FileLogger.Info(message);
+            _settings?.SetStatus(message);
+        }
+        else
+        {
+            FileLogger.Warn($"Roll-up toggle failed for 0x{handle:X} (minimized or unsupported window?).");
+            _settings?.SetStatus("Couldn't roll/unroll that window (minimized windows can't be rolled).");
+        }
     }
 
     private void OnVisualModeChanged(nint handle, PinVisualMode mode)
@@ -536,6 +570,7 @@ public partial class App : Application
         try { _tracker?.Dispose(); } catch { /* best-effort cleanup */ }
         try { _focus?.Dispose(); } catch { }
         try { _tabs?.Dispose(); } catch { }
+        try { _rollup?.Dispose(); } catch { }
         try { _hotkeyHook?.Dispose(); } catch { }
         try { _hotkeys?.Dispose(); } catch { }
         try { _ghosts.RestoreAll(); } catch { }

@@ -29,3 +29,6 @@ PostMessageW
 IsIconic
 ShowWindow
 GetAsyncKeyState
+GetDpiForWindow
+GetCursorPos
+IsZoomed

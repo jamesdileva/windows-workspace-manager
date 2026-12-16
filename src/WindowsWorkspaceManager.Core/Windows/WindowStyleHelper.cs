@@ -58,6 +58,13 @@ public static class WindowStyleHelper
         return PInvoke.ShowWindow(new HWND(handle), SHOW_WINDOW_CMD.SW_SHOW).Value != 0;
     }
 
+    /// <summary>Restore a maximized/minimized window to its normal rect (roll-up prep).</summary>
+    public static bool RestoreWindow(nint handle)
+    {
+        if (handle == 0) return false;
+        return PInvoke.ShowWindow(new HWND(handle), SHOW_WINDOW_CMD.SW_RESTORE).Value != 0;
+    }
+
     /// <summary>Position/size a window at visual (<c>DWMWA_EXTENDED_FRAME_BOUNDS</c>) coordinates.</summary>
     public static bool SetWindowVisualBounds(nint handle, WindowRect visualBounds)
     {

@@ -5,6 +5,35 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Sprint 8: Roll-Up + Peek → v1.3.0 `.exe` (then paused)
+
+**Goal (owner-requested, final sprint before pause):** window shade +
+hover peek, distinct from tabs (which hide inactive members entirely).
+
+**Built:**
+- `Core.RollUp.RollUpService`: DPI-scaled title height, roll/unroll via
+  border-compensated mover, remembered-rect sync on drag (manual resize
+  = unroll), peek expand/collapse, maximized restore-then-roll,
+  minimized skipped, `RestoreAll` on exit.
+- `App.RollUp.RollUpController`: `Ctrl+Alt+R`, Settings button, tracker
+  sync wiring, and the gated peek timer (100ms cursor sampling only
+  while ≥1 window is rolled — the one documented exception to
+  no-polling; there is no WinEvent for hover).
+
+**Verified live (real hotkeys + mouse):**
+- Roll: height 393 → 34px, left/top/width unchanged ✅
+- Peek: hover expands to full 393; mouse away re-collapses to 34 ✅
+- Move while rolled → unroll lands at new position, original height
+  preserved (bug found+fixed: Top sync initially shrank height) ✅
+- Maximized: restore-then-roll, unroll to pre-maximize rect ✅
+- Pin + roll: topmost retained while rolled and after unroll ✅
+- 103 unit tests pass (DPI scaling/clamps, point containment, sync rect).
+
+**Next:** PAUSED here per owner direction. Backlog in roadmap
+(code signing, command-line capture, elevation helper, MSIX, auto-update).
+
+---
+
 ## 2026-12-16 — Sprint 7: Run-at-Logon Toggle → v1.2.0 `.exe`
 
 **Goal (owner-requested):** optional start-at-sign-in via Settings toggle.

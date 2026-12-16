@@ -19,6 +19,7 @@
 | `Ctrl+Alt+T` | Toggle pin (always-on-top) on foreground window |
 | `Ctrl+Alt+G` | Toggle Ghost mode (translucent, click-through) on pinned window |
 | `Ctrl+Alt+F` | Toggle Focus Mode |
+| `Ctrl+Alt+R` | Roll/unroll focused window (title-bar shade; hover rolled strip to peek) |
 | `Ctrl+Alt+Shift+T` | Tab-group foreground with previously focused window |
 | `Ctrl+Alt+Shift+G` | Ungroup foreground window from its tab group |
 | `Ctrl+Alt+1..9` | Restore workspace 1–9 |

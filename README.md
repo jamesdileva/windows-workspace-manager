@@ -1,6 +1,6 @@
 # Windows Workspace Manager
 
-> **Status: v1.2.0 shipped** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v1.2.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), Universal App Tabs (virtual tab bar), a first-run **Help & Hotkeys** welcome window (reopenable any time), and an optional **Start with Windows** toggle (Settings). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
+> **Status: v1.3.0 shipped** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v1.3.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), Universal App Tabs (virtual tab bar), roll-up/peek (`Ctrl+Alt+R`, hover a rolled window to peek), a first-run **Help & Hotkeys** welcome window (reopenable any time), and an optional **Start with Windows** toggle (Settings). Development paused after v1.3.0 (owner-directed); remaining backlog in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
 
 ![Settings](docs/images/settings.png)
 
@@ -60,7 +60,9 @@ Double-click the tray icon
 for Settings; **Exit** is in the tray menu. Tabs: hold `Ctrl`/`Alt` while
 dragging a window onto another to group them under a floating tab bar
 (or `Ctrl+Alt+Shift+T` to group with the previously focused window,
-`Ctrl+Alt+Shift+G` to ungroup).
+`Ctrl+Alt+Shift+G` to ungroup). `Ctrl+Alt+R` rolls the focused window up
+to just its title bar — hover the strip to peek at the full window,
+move the mouse away (or press `Ctrl+Alt+R` again) to roll back down.
 
 ## Repository layout
 
