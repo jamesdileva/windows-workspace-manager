@@ -56,7 +56,11 @@
         <TextBlock x:Name="StatusText" Grid.Row="4" TextWrapping="WrapWholeWords" Opacity="0.85" />
 
         <StackPanel Grid.Row="5" Spacing="6">
-            <TextBlock Text="Pinned windows" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Pinned windows / Tabs" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Button x:Name="GroupButton" Content="Group last focused (Ctrl+Alt+Shift+T)" Click="OnGroupClicked" />
+                <Button x:Name="UngroupButton" Content="Ungroup (Ctrl+Alt+Shift+G)" Click="OnUngroupClicked" />
+            </StackPanel>
             <ListView x:Name="PinnedList" SelectionMode="None" />
         </StackPanel>
 

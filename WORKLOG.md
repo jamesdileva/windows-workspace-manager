@@ -5,6 +5,42 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Sprint 4: Universal App Tabs (virtual tab bar) → v0.4.0 `.exe`
+
+**Goal:** Group arbitrary windows under a floating tab bar — ADR-0003
+virtual tabs, never `SetParent`.
+
+**Built:**
+- Core.Tabs: `TabGroup` model, pure `DropOverlap` (centre-inside or ≥50%
+  overlap), `InputState` (modifier sampling on tracker events),
+  `ShowWindow` hide/show helpers. 80 unit tests (8 new).
+- App: `TabBarWindow` (borderless always-on-top bar built in code,
+  screenshot-verified) + `TabGroupController`: hotkey grouping
+  (`Ctrl+Alt+Shift+T` with previously-focused window, `…+G` ungroup),
+  modifier-drag detection (foreground-only tracking, 250ms debounce,
+  topmost-at-drop target), bar glued above active member and following
+  its moves, groups dissolve on member close.
+
+**Verified live:**
+- Hotkey group: partner hidden, front shown, bar positioned exactly above
+  active member (ext bounds −34px) ✅
+- UIA tab-button click switches members (visibility swaps correctly) ✅
+- Ungroup hotkey: both windows shown, bar hides ✅
+- Drag grouping: with unambiguous topmost target, drop groups correctly
+  (partner hidden) ✅; with crowded drop zones it groups with the actual
+  topmost window under the drop point (VS Code observed) — z-order-first
+  selection implemented from that finding.
+- Bugs found+fixed same sprint: bar self-activation hid itself
+  (`SW_SHOWNOACTIVATE` + ignore own-process fg events); animated
+  background windows (desktop pet) false-triggering drag tracking
+  (foreground-only); transient IME windows polluting previous-window
+  tracking and group eligibility (`IsGroupable` guards).
+- Pending (Sprint 5 audit): UWP/Chrome live grouping, multi-monitor/DPI bar.
+
+**Next:** Sprint 5 — Polish Pass + Audit (final sprint before v1.0).
+
+---
+
 ## 2026-12-16 — Sprint 3: One-click Workspaces → v0.3.0 `.exe`
 
 **Goal:** Capture/restore full layouts; persist settings/profiles safely.

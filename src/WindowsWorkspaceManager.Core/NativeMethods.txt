@@ -27,3 +27,5 @@ MonitorFromWindow
 EnumWindows
 PostMessageW
 IsIconic
+ShowWindow
+GetAsyncKeyState

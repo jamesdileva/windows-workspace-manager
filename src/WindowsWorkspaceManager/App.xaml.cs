@@ -6,6 +6,7 @@ using WindowsWorkspaceManager.Core.Pinning;
 using WindowsWorkspaceManager.Core.Windows;
 using WindowsWorkspaceManager.Core.Workspaces;
 using WindowsWorkspaceManager.Focus;
+using WindowsWorkspaceManager.Tabs;
 using WindowsWorkspaceManager.Tray;
 
 namespace WindowsWorkspaceManager;
@@ -23,6 +24,8 @@ public partial class App : Application
     private const int HotkeyIdToggleFocus = 3;
     private const int HotkeyIdRestoreBase = 10; // 10..18 = Ctrl+Alt+1..9
     private const int HotkeyIdCapture = 19;
+    private const int HotkeyIdGroupWithPrevious = 20;
+    private const int HotkeyIdUngroupForeground = 21;
 
     private Mutex? _mutex;
     private SettingsWindow? _settings;
@@ -32,6 +35,7 @@ public partial class App : Application
     private WindowTracker? _tracker;
     private FocusController? _focus;
     private WorkspaceService? _workspaces;
+    private TabGroupController? _tabs;
 
     private AppSettings _appSettings = new();
     private List<WorkspaceProfile> _profiles = new();
@@ -43,6 +47,7 @@ public partial class App : Application
     private readonly Dictionary<nint, PinVisualMode> _visualModes = new();
     private readonly Dictionary<nint, PinOverlayWindow> _overlays = new();
     private nint _lastExternalForeground;
+    private nint _previousExternalForeground;
     private bool _exiting;
 
     public App()
@@ -104,6 +109,8 @@ public partial class App : Application
         _settings.CaptureRequested += (name, closeUnlisted) => CaptureWorkspace(name, closeUnlisted);
         _settings.RestoreRequested += index => _ = RestoreProfileByIndexAsync(index);
         _settings.DeleteWorkspaceRequested += index => DeleteWorkspace(index);
+        _settings.GroupRequested += () => _tabs?.GroupWindows(_lastExternalForeground, _previousExternalForeground);
+        _settings.UngroupRequested += () => _tabs?.Ungroup(_lastExternalForeground);
         _settings.ReuseWindowsChanged += enabled =>
         {
             _appSettings = _appSettings with { ReuseExistingWindows = enabled };
@@ -122,6 +129,10 @@ public partial class App : Application
             else if (id == HotkeyIdCapture) CaptureWorkspace(string.Empty, closeUnlistedWindows: false);
             else if (id >= HotkeyIdRestoreBase && id < HotkeyIdRestoreBase + 9)
                 _ = RestoreProfileByIndexAsync(id - HotkeyIdRestoreBase);
+            else if (id == HotkeyIdGroupWithPrevious)
+                _tabs?.GroupWindows(WindowQueries.GetForegroundWindowHandle(), _previousExternalForeground);
+            else if (id == HotkeyIdUngroupForeground)
+                _tabs?.Ungroup(WindowQueries.GetForegroundWindowHandle());
         };
         _hotkeyHook.Install();
 
@@ -132,6 +143,10 @@ public partial class App : Application
         for (var slot = 0; slot < 9; slot++)
             RegisterHotkeyOrWarn($"Ctrl+Alt+{slot + 1}", HotkeyIdRestoreBase + slot);
         RegisterHotkeyOrWarn("Ctrl+Alt+Shift+S", HotkeyIdCapture);
+        RegisterHotkeyOrWarn("Ctrl+Alt+Shift+T", HotkeyIdGroupWithPrevious);
+        RegisterHotkeyOrWarn("Ctrl+Alt+Shift+G", HotkeyIdUngroupForeground);
+
+        _tabs = new TabGroupController(message => FileLogger.Info(message));
 
         _focus = new FocusController(message => FileLogger.Info(message));
         _focus.StateChanged += message =>
@@ -157,9 +172,14 @@ public partial class App : Application
         _tracker.ForegroundChanged += hwnd =>
         {
             _pins.ReassertTopmostIfNeeded(hwnd);
-            if (WindowQueries.GetProcessId(hwnd) != (uint)Environment.ProcessId)
+            if (WindowQueries.GetProcessId(hwnd) != (uint)Environment.ProcessId
+                && TabGroupController.IsGroupable(hwnd))
+            {
+                if (hwnd != _lastExternalForeground) _previousExternalForeground = _lastExternalForeground;
                 _lastExternalForeground = hwnd;
+            }
             _focus?.OnForegroundChanged(hwnd);
+            _tabs?.OnForegroundChanged(hwnd);
         };
         _tracker.WindowDestroyed += hwnd =>
         {
@@ -168,6 +188,7 @@ public partial class App : Application
             _visualModes.Remove(hwnd);
             CloseOverlay(hwnd);
             _focus?.OnWindowDestroyed(hwnd);
+            _tabs?.OnWindowDestroyed(hwnd);
         };
         _tracker.WindowLocationChanged += hwnd =>
         {
@@ -177,6 +198,7 @@ public partial class App : Application
             {
                 overlay.MoveTo(bounds);
             }
+            _tabs?.OnLocationChanged(hwnd);
         };
         _tracker.Start();
         _workspaces = new WorkspaceService(_tracker, _pins, _ghosts, message => FileLogger.Info(message));
@@ -393,6 +415,7 @@ public partial class App : Application
         try { SaveSettings(); } catch { }
         try { _tracker?.Dispose(); } catch { /* best-effort cleanup */ }
         try { _focus?.Dispose(); } catch { }
+        try { _tabs?.Dispose(); } catch { }
         try { _hotkeyHook?.Dispose(); } catch { }
         try { _hotkeys?.Dispose(); } catch { }
         try { _ghosts.RestoreAll(); } catch { }

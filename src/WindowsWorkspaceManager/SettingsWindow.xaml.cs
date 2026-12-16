@@ -64,6 +64,10 @@ public sealed partial class SettingsWindow : Window
     /// <summary>Arg: reuse-running-windows toggle.</summary>
     public event Action<bool>? ReuseWindowsChanged;
 
+    public event Action? GroupRequested;
+
+    public event Action? UngroupRequested;
+
     public void RefreshWorkspaces(IReadOnlyList<string> names)
     {
         WorkspaceCombo.ItemsSource = names;
@@ -121,4 +125,8 @@ public sealed partial class SettingsWindow : Window
 
     private void OnReuseToggled(object sender, RoutedEventArgs e)
         => ReuseWindowsChanged?.Invoke(ReuseToggle.IsOn);
+
+    private void OnGroupClicked(object sender, RoutedEventArgs e) => GroupRequested?.Invoke();
+
+    private void OnUngroupClicked(object sender, RoutedEventArgs e) => UngroupRequested?.Invoke();
 }

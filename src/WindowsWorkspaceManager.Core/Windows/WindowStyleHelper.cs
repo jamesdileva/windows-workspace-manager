@@ -44,6 +44,20 @@ public static class WindowStyleHelper
         return PInvoke.SetWindowPos(new HWND(handle), new HWND(belowWindow), 0, 0, 0, 0, flags).Value != 0;
     }
 
+    /// <summary>Hide a window without destroying it (tab-group inactive members).</summary>
+    public static bool HideWindow(nint handle)
+    {
+        if (handle == 0) return false;
+        return PInvoke.ShowWindow(new HWND(handle), SHOW_WINDOW_CMD.SW_HIDE).Value != 0;
+    }
+
+    /// <summary>Show a window and activate it (tab-group active member, ADR-0003 virtual tabs).</summary>
+    public static bool ShowWindowActivated(nint handle)
+    {
+        if (handle == 0) return false;
+        return PInvoke.ShowWindow(new HWND(handle), SHOW_WINDOW_CMD.SW_SHOW).Value != 0;
+    }
+
     /// <summary>Position/size a window at visual (<c>DWMWA_EXTENDED_FRAME_BOUNDS</c>) coordinates.</summary>
     public static bool SetWindowVisualBounds(nint handle, WindowRect visualBounds)
     {

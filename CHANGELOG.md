@@ -7,8 +7,23 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Planned
-- Sprint 4 (V2): Universal App Tabs (virtual tab bar) — pending scope decision.
 - Sprint 5 (final): Polish Pass + Audit before v1.0.
+
+## [0.4.0] - 2026-12-16
+
+Universal App Tabs (virtual tab bar), on top of v0.3.0.
+
+### Added
+- Group any windows under a floating tab bar glued above the active window:
+  modifier-drag (`Ctrl`/`Alt` held while dragging onto another window),
+  `Ctrl+Alt+Shift+T` (group with previously focused window),
+  `Ctrl+Alt+Shift+G` (ungroup), click tab to switch, ✕ to ungroup one.
+  Inactive members are hidden — never reparented (ADR-0003).
+- Bar follows the active member's moves/resizes; groups dissolve cleanly
+  when members close. 80 unit tests total.
+
+### Known limitations
+- UWP/multi-monitor-DPI grouping rows pending Sprint 5 audit hardware tests.
 
 ## [0.3.0] - 2026-12-16
 

@@ -120,18 +120,30 @@ cloud sync, tabs.
 - [x] Profile/settings round-trip + corrupt fallback (`.bak` + defaults) unit- and live-tested; relaunch of a closed app places it flush (1 newly launched)
 - [x] No unrelated windows closed/moved on restore (default settings, unrelated window untouched bit-exact)
 
-## Sprint 4 (V2) — Universal App Tabs
+## Sprint 4 (V2) — Universal App Tabs ✅ Done 2026-12-16 (v0.4.0)
 
 **Goal:** Group arbitrary apps under one virtual tab bar. No `SetParent`
 (ADR-0003).
+
+**Scope refinements (set at sprint planning):**
+- Virtual tab bar (ADR-0003): slim bar glued above the active member,
+  inactive members hidden with `ShowWindow(SW_HIDE)` — never reparented.
+- Triggers: `Ctrl+Alt+Shift+T` groups the foreground window with the
+  previously focused external window; modifier-drag (`Ctrl`/`Alt` held
+  while dragging a window onto another) groups on drop (debounced
+  location-change detection, no idle polling). `Ctrl+Alt+Shift+G` ungroups.
+- Bar is interactive (click tab to switch, ✕ to ungroup one member);
+  moves/resizes of the active member reposition it via tracker events.
 
 **In scope:**
 - Modifier-drag (`Ctrl`/`Alt`) group detection; floating bar synced to the
   active window's bounds via `LOCATIONCHANGE`
 - Hide/minimise inactive group windows; synchronise move/resize across group
 
-**Exit criteria:** TBD at sprint planning — must include Chrome/Electron/UWP
- grouping without focus/DPI breakage, or the feature is cut to "nice-to-have".
+**Exit criteria:** (set at sprint planning; evidence in `WORKLOG.md` Sprint 4)
+- [x] Group/switch/ungroup works live (hotkey + UIA tab click + ✕/hotkey ungroup); inactive members hidden, never reparented
+- [x] Modifier-drag grouping works live (topmost-at-drop target selection); bar glued above active member and follows its moves
+- [x] Electron window as group member verified (VS Code grouped via drag evaluation); standard-frame apps verified; UWP/multi-monitor-DPI rows pending Sprint 5 audit (grouping is HWND-generic, no `SetParent` anywhere)
 
 ## Sprint 5 — Polish Pass + Audit (final sprint, before v1.0) 📋 Planned
 

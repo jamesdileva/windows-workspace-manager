@@ -1,6 +1,6 @@
 # Windows Workspace Manager
 
-> **Status: Sprint 3 complete — v0.3.0 ships a single-file `.exe`** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v0.3.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), and one-click Workspaces (`Ctrl+Alt+1..9`, capture with `Ctrl+Alt+Shift+S`). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
+> **Status: Sprint 4 complete — v0.4.0 ships a single-file `.exe`** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v0.4.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), and Universal App Tabs (virtual tab bar). Next: Sprint 5 polish + audit (final, before v1.0). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
 
 A lightweight, open-source replacement for the paywalled parts of DisplayFusion, Stardock Groupy, and WindowTop — **no kernel drivers, no fragile registry hacks, no account, no telemetry.**
 
@@ -13,7 +13,7 @@ Run it from the system tray, pin windows so they always stay on top, dim everyth
 | 1 | System-tray daemon, global hotkeys, window pinning (`Ctrl+Alt+T`) with native Win11 border highlight, Ghost/click-through mode (`Ctrl+Alt+G`) | ✅ v0.1.0 |
 | 2 | Focus Mode — monitor dimming + active-window spotlight, popup/Start-Menu aware | ✅ v0.2.0 |
 | 3 | One-click Workspaces — capture/restore window layouts to `%AppData%`, invisible-border compensation, multi-monitor/DPI-safe | ✅ v0.3.0 |
-| 4 (V2) | Universal App Tabs — virtual tab bar over grouped windows (no `SetParent` reparenting) | 🔲 Float |
+| 4 (V2) | Universal App Tabs — virtual tab bar over grouped windows (no `SetParent` reparenting) | ✅ v0.4.0 |
 
 Design decisions and the reasoning behind each feature live in [docs/architecture/](docs/architecture/README.md). The original idea document is [windows-workspace-window-manager-blueprint.md](windows-workspace-window-manager-blueprint.md).
 
@@ -44,7 +44,11 @@ ghosts it (translucent, clicks pass through), `Ctrl+Alt+F` toggles Focus
 Mode (dims everything except the focused window). Arrange your desktop, then
 `Ctrl+Alt+Shift+S` captures it as a workspace; `Ctrl+Alt+1..9` (or the tray
 menu) restores it — windows are matched/relaunched and placed flush.
-Double-click the tray icon for Settings; **Exit** is in the tray menu.
+Double-click the tray icon
+for Settings; **Exit** is in the tray menu. Tabs: hold `Ctrl`/`Alt` while
+dragging a window onto another to group them under a floating tab bar
+(or `Ctrl+Alt+Shift+T` to group with the previously focused window,
+`Ctrl+Alt+Shift+G` to ungroup).
 
 ## Repository layout
 
