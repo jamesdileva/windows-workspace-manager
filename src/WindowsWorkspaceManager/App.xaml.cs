@@ -1,7 +1,9 @@
 ﻿using Microsoft.UI.Xaml;
+using WindowsWorkspaceManager.Core.Focus;
 using WindowsWorkspaceManager.Core.Hotkeys;
 using WindowsWorkspaceManager.Core.Pinning;
 using WindowsWorkspaceManager.Core.Windows;
+using WindowsWorkspaceManager.Focus;
 using WindowsWorkspaceManager.Tray;
 
 namespace WindowsWorkspaceManager;
@@ -16,6 +18,7 @@ public partial class App : Application
 {
     private const int HotkeyIdTogglePin = 1;
     private const int HotkeyIdToggleGhost = 2;
+    private const int HotkeyIdToggleFocus = 3;
 
     private Mutex? _mutex;
     private SettingsWindow? _settings;
@@ -23,6 +26,7 @@ public partial class App : Application
     private HotkeyMessageHook? _hotkeyHook;
     private HotkeyService? _hotkeys;
     private WindowTracker? _tracker;
+    private FocusController? _focus;
 
     private readonly PinService _pins = new();
     private readonly GhostService _ghosts = new();
@@ -70,10 +74,14 @@ public partial class App : Application
         _tray.SettingsRequested += () => _settings?.ShowWindow();
         _tray.PinForegroundRequested += () => TogglePin(WindowQueries.GetForegroundWindowHandle());
         _tray.GhostForegroundRequested += () => ToggleGhost(WindowQueries.GetForegroundWindowHandle());
+        _tray.FocusToggleRequested += () => _focus?.Toggle();
         _tray.ExitRequested += ExitApp;
 
         _settings.PinForegroundRequested += () => TogglePin(_lastExternalForeground);
         _settings.GhostForegroundRequested += () => ToggleGhost(_lastExternalForeground);
+        _settings.FocusToggleRequested += () => _focus?.Toggle();
+        _settings.FocusScopeRequested += () => _focus?.SetScope(_focus.Scope == FocusScope.Spotlight ? FocusScope.PerMonitor : FocusScope.Spotlight);
+        _settings.OpacityChangedRequested += pct => _focus?.SetOpacityPercent(pct);
         _settings.ExitRequested += ExitApp;
 
         _hotkeyHook = new HotkeyMessageHook(hostHandle);
@@ -81,12 +89,23 @@ public partial class App : Application
         {
             if (id == HotkeyIdTogglePin) TogglePin(WindowQueries.GetForegroundWindowHandle());
             else if (id == HotkeyIdToggleGhost) ToggleGhost(WindowQueries.GetForegroundWindowHandle());
+            else if (id == HotkeyIdToggleFocus) _focus?.Toggle();
         };
         _hotkeyHook.Install();
 
         _hotkeys = new HotkeyService(hostHandle);
         RegisterHotkeyOrWarn("Ctrl+Alt+T", HotkeyIdTogglePin);
         RegisterHotkeyOrWarn("Ctrl+Alt+G", HotkeyIdToggleGhost);
+        RegisterHotkeyOrWarn("Ctrl+Alt+F", HotkeyIdToggleFocus);
+
+        _focus = new FocusController(message => FileLogger.Info(message));
+        _focus.StateChanged += message =>
+        {
+            FileLogger.Info(message);
+            _settings.SetStatus(message);
+            _settings.SetFocusUi(_focus.Enabled, _focus.Scope, _focus.OpacityAlpha);
+            _tray.SetFocusChecked(_focus.Enabled);
+        };
 
         _pins.VisualModeChanged += OnVisualModeChanged;
         _pins.PinnedWindowsChanged += RefreshSettingsList;
@@ -96,6 +115,7 @@ public partial class App : Application
             _pins.ReassertTopmostIfNeeded(hwnd);
             if (WindowQueries.GetProcessId(hwnd) != (uint)Environment.ProcessId)
                 _lastExternalForeground = hwnd;
+            _focus?.OnForegroundChanged(hwnd);
         };
         _tracker.WindowDestroyed += hwnd =>
         {
@@ -103,6 +123,7 @@ public partial class App : Application
             _pins.Forget(hwnd);
             _visualModes.Remove(hwnd);
             CloseOverlay(hwnd);
+            _focus?.OnWindowDestroyed(hwnd);
         };
         _tracker.WindowLocationChanged += hwnd =>
         {
@@ -233,6 +254,7 @@ public partial class App : Application
         FileLogger.Info("Exit requested — restoring all windows and shutting down.");
 
         try { _tracker?.Dispose(); } catch { /* best-effort cleanup */ }
+        try { _focus?.Dispose(); } catch { }
         try { _hotkeyHook?.Dispose(); } catch { }
         try { _hotkeys?.Dispose(); } catch { }
         try { _ghosts.RestoreAll(); } catch { }

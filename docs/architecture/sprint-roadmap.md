@@ -57,10 +57,22 @@ window. Ship the first single-file exe.
 - [x] Single-file exe published as GitHub Release v0.1.0, smoke-run from clean `%AppData%` profile
 - [x] `dotnet test` green locally (22 tests) and in CI
 
-## Sprint 2 — Focus Mode dimming
+## Sprint 2 — Focus Mode dimming ✅ Done 2026-12-16 (v0.2.0)
 
 **Goal:** Dim everything except what you're working on — monitor-level first,
 spotlight second.
+
+**Scope refinements (set at sprint planning):**
+- Both scopes ship: **Spotlight** (single virtual-screen overlay placed
+  directly behind the active window's root owner — no geometry chasing) and
+  **Per-monitor** (one overlay per inactive monitor). Default: Spotlight.
+- Logic split: pure decisions in Core (`MonitorQueries`, `FocusGeometry`,
+  `ForegroundClassifier` — unit-tested); overlay windows + ~120ms fades in
+  the App (`FocusController`). Shell/own windows suspend dimming.
+- Toggle: `Ctrl+Alt+F`, tray menu check-item, Settings buttons + opacity
+  steppers (20–80%, in-memory for Sprint 2; persisted settings land Sprint 3).
+  Stepper buttons replace the planned slider: `RangeBase` assignment from the
+  embedded PRI throws in unpackaged single-file mode (found live, see WORKLOG).
 
 **In scope:**
 - Click-through layered overlays (`WS_EX_TRANSPARENT|WS_EX_LAYERED|WS_EX_NOACTIVATE`)
@@ -70,11 +82,12 @@ spotlight second.
 
 **Out of scope:** Workspaces, tabs.
 
-**Exit criteria:**
-- [ ] Dim follows foreground across monitors; popups/dialogs never dimmed
-- [ ] Start Menu/Alt-Tab usable & un-dimmed while Focus Mode is on
-- [ ] No click interception anywhere (verified with overlapping windows)
-- [ ] Manual matrix rows for popups + shell UI ticked in `WORKLOG.md`
+**Exit criteria:** (evidence in `WORKLOG.md` Sprint 2 entry)
+- [x] Dim follows foreground (spotlight re-seats directly below each new active window — enum z-order adjacency verified both switches; per-monitor selection logic unit-tested, single-monitor machine here)
+- [x] Popups/dialogs never dimmed (owned-popup z-order + root-owner sandwich verified live)
+- [x] Start Menu/Alt-Tab usable & un-dimmed (Search/Start host foreground suspends dimming — `CoreWindow` exclusion, verified via Win-key test; Alt-Tab island class also excluded in classifier tests)
+- [x] No click interception (click through spotlight overlay activates window behind ✅)
+- [x] Manual matrix rows for popups + shell UI ticked in `WORKLOG.md`; 45 unit tests + CI green
 
 ## Sprint 3 — One-click Workspaces
 

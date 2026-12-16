@@ -1,6 +1,6 @@
 # Windows Workspace Manager
 
-> **Status: Sprint 1 complete — v0.1.0 ships a single-file `.exe`** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v0.1.0)): tray daemon with `Ctrl+Alt+T` pinning and `Ctrl+Alt+G` Ghost mode. Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
+> **Status: Sprint 2 complete — v0.2.0 ships a single-file `.exe`** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v0.2.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), and Focus Mode dimming (`Ctrl+Alt+F`). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
 
 A lightweight, open-source replacement for the paywalled parts of DisplayFusion, Stardock Groupy, and WindowTop — **no kernel drivers, no fragile registry hacks, no account, no telemetry.**
 
@@ -11,7 +11,7 @@ Run it from the system tray, pin windows so they always stay on top, dim everyth
 | Sprint | Feature | Status |
 |---|---|---|
 | 1 | System-tray daemon, global hotkeys, window pinning (`Ctrl+Alt+T`) with native Win11 border highlight, Ghost/click-through mode (`Ctrl+Alt+G`) | ✅ v0.1.0 |
-| 2 | Focus Mode — monitor dimming + active-window spotlight, popup/Start-Menu aware | 🔲 Planned |
+| 2 | Focus Mode — monitor dimming + active-window spotlight, popup/Start-Menu aware | ✅ v0.2.0 |
 | 3 | One-click Workspaces — capture/restore window layouts to `%AppData%`, invisible-border compensation, multi-monitor/DPI-safe | 🔲 Planned |
 | 4 (V2) | Universal App Tabs — virtual tab bar over grouped windows (no `SetParent` reparenting) | 🔲 Float |
 
@@ -40,8 +40,9 @@ dotnet publish src/WindowsWorkspaceManager/WindowsWorkspaceManager.csproj `
 ```
 
 Usage: focus any window → `Ctrl+Alt+T` pins it (amber border), `Ctrl+Alt+G`
-ghosts it (translucent, clicks pass through). Double-click the tray icon for
-Settings; **Exit** is in the tray menu (or the Settings window button).
+ghosts it (translucent, clicks pass through), `Ctrl+Alt+F` toggles Focus
+Mode (dims everything except the focused window). Double-click the tray icon
+for Settings; **Exit** is in the tray menu (or the Settings window button).
 
 ## Repository layout
 

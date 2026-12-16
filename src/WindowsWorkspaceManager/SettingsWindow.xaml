@@ -17,6 +17,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -28,9 +29,9 @@
         </TitleBar>
 
         <StackPanel Grid.Row="1" Spacing="4">
-            <TextBlock Text="Sprint 1 — pinning MVP" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="Pinning + Focus Mode" FontSize="20" FontWeight="SemiBold" />
             <TextBlock TextWrapping="WrapWholeWords"
-                       Text="Focus any window, then press Ctrl+Alt+T to pin it always-on-top (amber border = pinned), or Ctrl+Alt+G for Ghost mode (translucent, clicks pass through). Closing this window hides it to the tray; use Exit in the tray menu to quit." />
+                       Text="Ctrl+Alt+T pins the focused window always-on-top (amber border); Ctrl+Alt+G ghosts it (translucent, clicks pass through); Ctrl+Alt+F toggles Focus Mode dimming. Closing this window hides it to the tray; use Exit in the tray menu to quit." />
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
@@ -39,14 +40,26 @@
             <Button x:Name="ExitButton" Content="Exit app" Click="OnExitClicked" />
         </StackPanel>
 
-        <TextBlock x:Name="StatusText" Grid.Row="3" TextWrapping="WrapWholeWords" Opacity="0.85" />
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+            <Button x:Name="FocusButton" Content="Focus Mode: OFF (Ctrl+Alt+F)" Click="OnFocusClicked" />
+            <Button x:Name="ScopeButton" Content="Dim scope: Spotlight" Click="OnScopeClicked" />
+            <TextBlock Text="Dim:" VerticalAlignment="Center" />
+            <!-- Buttons instead of a Slider: RangeBase property assignment
+                 from the embedded PRI fails in unpackaged single-file mode
+                 (XamlParseException on Minimum/Value, Sprint 2 finding). -->
+            <Button x:Name="OpacityMinusButton" Content="−" Click="OnOpacityMinusClicked" />
+            <TextBlock x:Name="OpacityText" Text="50%" VerticalAlignment="Center" />
+            <Button x:Name="OpacityPlusButton" Content="+" Click="OnOpacityPlusClicked" />
+        </StackPanel>
 
-        <StackPanel Grid.Row="4" Spacing="6">
+        <TextBlock x:Name="StatusText" Grid.Row="4" TextWrapping="WrapWholeWords" Opacity="0.85" />
+
+        <StackPanel Grid.Row="5" Spacing="6">
             <TextBlock Text="Pinned windows" FontWeight="SemiBold" />
             <ListView x:Name="PinnedList" SelectionMode="None" />
         </StackPanel>
 
-        <TextBlock x:Name="HotkeyText" Grid.Row="5" Opacity="0.7" TextWrapping="WrapWholeWords"
-                   Text="Hotkeys: Ctrl+Alt+T pin/unpin foreground · Ctrl+Alt+G ghost toggle · double-click tray icon reopens this window." />
+        <TextBlock x:Name="HotkeyText" Grid.Row="6" Opacity="0.7" TextWrapping="WrapWholeWords"
+                   Text="Hotkeys: Ctrl+Alt+T pin/unpin · Ctrl+Alt+G ghost · Ctrl+Alt+F focus mode · double-click tray icon reopens this window." />
     </Grid>
 </Window>

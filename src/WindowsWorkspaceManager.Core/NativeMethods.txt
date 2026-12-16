@@ -21,3 +21,6 @@ UnregisterHotKey
 OpenProcess
 QueryFullProcessImageNameW
 CloseHandle
+EnumDisplayMonitors
+GetMonitorInfoW
+MonitorFromWindow

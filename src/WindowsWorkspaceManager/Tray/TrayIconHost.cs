@@ -14,6 +14,7 @@ public sealed class TrayIconHost : IDisposable
 {
     private readonly NotifyIcon _icon;
     private readonly ContextMenuStrip _menu;
+    private readonly ToolStripMenuItem _focusItem;
     private bool _disposed;
 
     public TrayIconHost()
@@ -22,6 +23,11 @@ public sealed class TrayIconHost : IDisposable
         _menu.Items.Add("Settings", null, (_, _) => SettingsRequested?.Invoke());
         _menu.Items.Add("Pin foreground window\tCtrl+Alt+T", null, (_, _) => PinForegroundRequested?.Invoke());
         _menu.Items.Add("Ghost foreground window\tCtrl+Alt+G", null, (_, _) => GhostForegroundRequested?.Invoke());
+        _focusItem = new ToolStripMenuItem("Focus Mode\tCtrl+Alt+F", null, (_, _) => FocusToggleRequested?.Invoke())
+        {
+            CheckOnClick = false,
+        };
+        _menu.Items.Add(_focusItem);
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add("Exit", null, (_, _) => ExitRequested?.Invoke());
 
@@ -41,7 +47,11 @@ public sealed class TrayIconHost : IDisposable
 
     public event Action? GhostForegroundRequested;
 
+    public event Action? FocusToggleRequested;
+
     public event Action? ExitRequested;
+
+    public void SetFocusChecked(bool enabled) => _focusItem.Checked = enabled;
 
     public void ShowBalloon(string title, string message)
     {

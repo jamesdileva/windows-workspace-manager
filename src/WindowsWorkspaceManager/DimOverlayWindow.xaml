@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="WindowsWorkspaceManager.DimOverlayWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="FocusOverlay">
+    <!-- Pure black fill; translucency comes from the layered-window alpha
+         (WS_EX_LAYERED + LWA_ALPHA), brightness from FocusController fade.
+         The window style is click-through (see DimOverlayWindow.xaml.cs),
+         so it dims pixels without ever intercepting input. -->
+    <Border Background="Black" />
+</Window>

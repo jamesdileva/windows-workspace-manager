@@ -1,5 +1,6 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using WindowsWorkspaceManager.Core.Focus;
 using WinRT.Interop;
 
 namespace WindowsWorkspaceManager;
@@ -44,7 +45,25 @@ public sealed partial class SettingsWindow : Window
 
     public event Action? ExitRequested;
 
+    public event Action? FocusToggleRequested;
+
+    public event Action? FocusScopeRequested;
+
+    /// <summary>Arg: dim opacity percent (20–80).</summary>
+    public event Action<double>? OpacityChangedRequested;
+
     public void SetStatus(string text) => StatusText.Text = text;
+
+    /// <summary>Reflect Focus Mode state in buttons/slider (called by the controller's StateChanged).</summary>
+    private double _opacityPercent = 50;
+
+    public void SetFocusUi(bool enabled, FocusScope scope, byte opacityAlpha)
+    {
+        FocusButton.Content = enabled ? "Focus Mode: ON (Ctrl+Alt+F)" : "Focus Mode: OFF (Ctrl+Alt+F)";
+        ScopeButton.Content = scope == FocusScope.Spotlight ? "Dim scope: Spotlight" : "Dim scope: Per-monitor";
+        _opacityPercent = Math.Round(opacityAlpha * 100.0 / 255.0);
+        OpacityText.Text = $"{_opacityPercent:0}%";
+    }
 
     public void ShowWindow() => Activate();
 
@@ -60,4 +79,14 @@ public sealed partial class SettingsWindow : Window
     private void OnGhostClicked(object sender, RoutedEventArgs e) => GhostForegroundRequested?.Invoke();
 
     private void OnExitClicked(object sender, RoutedEventArgs e) => ExitRequested?.Invoke();
+
+    private void OnFocusClicked(object sender, RoutedEventArgs e) => FocusToggleRequested?.Invoke();
+
+    private void OnScopeClicked(object sender, RoutedEventArgs e) => FocusScopeRequested?.Invoke();
+
+    private void OnOpacityMinusClicked(object sender, RoutedEventArgs e)
+        => OpacityChangedRequested?.Invoke(Math.Max(20, _opacityPercent - 10));
+
+    private void OnOpacityPlusClicked(object sender, RoutedEventArgs e)
+        => OpacityChangedRequested?.Invoke(Math.Min(80, _opacityPercent + 10));
 }

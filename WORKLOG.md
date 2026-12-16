@@ -5,6 +5,45 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Sprint 2: Focus Mode dimming → v0.2.0 `.exe`
+
+**Goal:** Dim everything except the focused window — Spotlight + Per-monitor
+scopes, popups/shell UI never dimmed, zero click interception.
+
+**Built:**
+- Core: `MonitorQueries` (`EnumDisplayMonitors` + `MONITORINFOEXW` via
+  CsWin32 with pinned EX struct), pure `FocusGeometry` (virtual-screen union,
+  monitors-to-dim, fade steps), `ForegroundClassifier` (shell/own suspension),
+  `GetRootOwner`, overlay alpha/Z-order helpers. 45 unit tests (23 new).
+- App: `DimOverlayWindow` (borderless, layered, click-through) +
+  `FocusController` (generation-guarded ~120ms fades, spotlight sandwich via
+  `PlaceBehindWindow` behind `GA_ROOTOWNER`, per-monitor overlays),
+  `Ctrl+Alt+F`, tray check-item, Settings scope/opacity controls.
+
+**Verified live (SendInput hotkeys + Win32 readback + screenshots):**
+- Spotlight: overlay covers virtual screen exactly, alpha settles 128,
+  adjacent-below active window in enum z-order on *both* foreground switches
+  (delta=1), back window luminance halves (239→119) ✅
+- Owned popup: stays above overlay in z-order (popup < overlay < owner) ✅
+- Shell: Win key → `CoreWindow`/"Search" (SearchHost.exe) suspends dim
+  (overlay hidden, alpha 0), Esc + refocus resumes; classifier fixed from
+  live evidence (titled CoreWindow must exclude; UWP frames are
+  `ApplicationFrameWindow`) ✅
+- Click-through: click covered by overlay activates window behind ✅
+- Per-monitor on this single-monitor machine: correctly shows no dim
+  (overlays exist, alpha 0); selection logic unit-tested. Multi-monitor
+  live row pending hardware.
+- Idle after Sprint 2: ~162 MB WS / ~94 MB private (overlays created).
+
+**Bugs found by verification (fixed same sprint):**
+- Startup crash: `Slider` RangeBase assignment from embedded PRI throws
+  (unpackaged single-file) — replaced Slider with −/+ stepper buttons.
+- Classifier missed titled Search host — fixed + regression tests.
+
+**Next (Sprint 3):** One-click Workspaces + persisted settings/profiles.
+
+---
+
 ## 2026-12-15 — Sprint 1: Tray daemon + pinning MVP → v0.1.0 `.exe`
 
 **Goal:** First runnable app: pin any window (`Ctrl+Alt+T`), ghost it

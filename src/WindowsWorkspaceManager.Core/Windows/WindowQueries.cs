@@ -22,6 +22,18 @@ public static class WindowQueries
     public static bool IsWindow(nint handle)
         => handle != 0 && PInvoke.IsWindow(ToHwnd(handle)).Value != 0;
 
+    /// <summary>
+    /// Root owner of a window (its top-level owner, itself if unowned).
+    /// Dim/spotlight layers sit behind this window so owned popups, dialogs
+    /// and menus stay above the dim (docs/architecture/03, R7).
+    /// </summary>
+    public static nint GetRootOwner(nint handle)
+    {
+        if (handle == 0) return 0;
+        var root = PInvoke.GetAncestor(ToHwnd(handle), GET_ANCESTOR_FLAGS.GA_ROOTOWNER);
+        return root.IsNull ? handle : FromHwnd(root);
+    }
+
     public static bool TryGetExtendedFrameBounds(nint handle, out WindowRect bounds)
     {
         bounds = default;

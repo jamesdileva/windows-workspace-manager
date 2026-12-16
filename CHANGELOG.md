@@ -7,7 +7,26 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Planned
-- Sprint 2: Focus Mode dimming.
+- Sprint 3: One-click Workspaces (capture/restore profiles).
+
+## [0.2.0] - 2026-12-16
+
+Focus Mode dimming on top of the v0.1.0 pinning MVP.
+
+### Added
+- `Ctrl+Alt+F` Focus Mode: Spotlight scope (virtual-screen click-through
+  overlay sandwiched directly behind the active window's root owner) and
+  Per-monitor scope (one overlay per inactive monitor), ~120ms fades,
+  20–80% dim opacity via Settings steppers, tray check-item.
+- Shell suspension: dimming hides while Start/Search/taskbar/Alt-Tab/island
+  windows are foreground (`ForegroundClassifier` in Core).
+- Core: monitor enumeration (`MonitorQueries`), pure focus geometry/fade
+  helpers; 45 unit tests total.
+
+### Known limitations
+- Per-monitor live behaviour unverified on multi-monitor hardware (test
+  machine has one display; selection logic is unit-tested).
+- Focus settings are in-memory only until Sprint 3 config persistence.
 
 ## [0.1.0] - 2026-12-15
 
