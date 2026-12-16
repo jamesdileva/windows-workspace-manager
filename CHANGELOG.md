@@ -8,7 +8,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Planned
 - Post-1.0 backlog: code signing, command-line capture for relaunch fidelity,
-  run-at-logon toggle (see sprint-roadmap.md).
+  roll-up/peeks (see sprint-roadmap.md).
+
+## [1.2.0] - 2026-12-16
+
+Run-at-Logon toggle (Sprint 7).
+
+### Added
+- **Start with Windows** toggle in Settings: creates a shortcut in the
+  per-user Startup folder pointing at the current exe (visible in Task
+  Manager → Startup apps). Persisted in settings.json; if the portable
+  exe is moved, launch-time reconciliation re-points the shortcut.
+  (Scheduled-task registration was tried first — standard users get
+  Access Denied on this machine's task-folder ACLs, hence the shortcut.)
 
 ## [1.1.0] - 2026-12-16
 

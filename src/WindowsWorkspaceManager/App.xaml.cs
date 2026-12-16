@@ -3,6 +3,7 @@ using WindowsWorkspaceManager.Core.Config;
 using WindowsWorkspaceManager.Core.Focus;
 using WindowsWorkspaceManager.Core.Hotkeys;
 using WindowsWorkspaceManager.Core.Pinning;
+using WindowsWorkspaceManager.Core.Startup;
 using WindowsWorkspaceManager.Core.Windows;
 using WindowsWorkspaceManager.Core.Workspaces;
 using WindowsWorkspaceManager.Focus;
@@ -115,6 +116,7 @@ public partial class App : Application
         _settings.DeleteWorkspaceRequested += index => DeleteWorkspace(index);
         _settings.GroupRequested += () => _tabs?.GroupWindows(_lastExternalForeground, _previousExternalForeground);
         _settings.UngroupRequested += () => _tabs?.Ungroup(_lastExternalForeground);
+        _settings.StartWithWindowsChanged += enabled => SetStartWithWindows(enabled);
         _settings.ReuseWindowsChanged += enabled =>
         {
             _appSettings = _appSettings with { ReuseExistingWindows = enabled };
@@ -208,6 +210,8 @@ public partial class App : Application
         _workspaces = new WorkspaceService(_tracker, _pins, _ghosts, message => FileLogger.Info(message));
         RefreshWorkspacesUi();
         _settings.SetReuseWindows(_appSettings.ReuseExistingWindows);
+        _settings.SetStartWithWindows(_appSettings.StartWithWindows);
+        ReconcileStartupRegistration();
         RefreshSettingsList();
         _settings.SetStatus("Running in the tray. Focus a window and press Ctrl+Alt+T to pin it.");
         FileLogger.Info("Daemon ready (tray, hotkeys, tracker).");
@@ -337,6 +341,73 @@ public partial class App : Application
     }
 
     // ---- Workspaces (Sprint 3) ----------------------------------------------
+
+    // ---- Start with Windows (Sprint 7) ---------------------------------------
+
+    private void SetStartWithWindows(bool enabled)
+    {
+        var exePath = Environment.ProcessPath;
+        if (enabled)
+        {
+            if (string.IsNullOrWhiteSpace(exePath))
+            {
+                _settings?.SetStatus("Couldn't enable start-at-sign-in: executable path unavailable.");
+                _settings?.SetStartWithWindows(false);
+                return;
+            }
+            var result = StartupRegistration.Register(exePath);
+            if (result.Success)
+            {
+                _appSettings = _appSettings with { StartWithWindows = true };
+                SaveSettings();
+                _settings?.SetStatus($"Will start at sign-in: {exePath}");
+                FileLogger.Info(result.Message);
+            }
+            else
+            {
+                _settings?.SetStatus($"Couldn't enable start-at-sign-in: {result.Message}");
+                _settings?.SetStartWithWindows(false);
+                FileLogger.Warn(result.Message);
+            }
+        }
+        else
+        {
+            var result = StartupRegistration.Unregister();
+            if (result.Success)
+            {
+                _appSettings = _appSettings with { StartWithWindows = false };
+                SaveSettings();
+                _settings?.SetStatus("Start at sign-in: OFF.");
+                FileLogger.Info(result.Message);
+            }
+            else
+            {
+                _settings?.SetStatus($"Couldn't disable start-at-sign-in: {result.Message}");
+                _settings?.SetStartWithWindows(true);
+                FileLogger.Warn(result.Message);
+            }
+        }
+    }
+
+    /// <summary>
+    /// If start-at-sign-in is on, verify the logon task still points at this
+    /// exe; a moved portable exe re-registers instead of pointing nowhere.
+    /// </summary>
+    private void ReconcileStartupRegistration()
+    {
+        if (!_appSettings.StartWithWindows) return;
+        var exePath = Environment.ProcessPath;
+        if (string.IsNullOrWhiteSpace(exePath)) return;
+        if (StartupRegistration.IsRegisteredFor(exePath))
+        {
+            FileLogger.Info($"Startup registration verified for {exePath}.");
+            return;
+        }
+        var result = StartupRegistration.Register(exePath);
+        FileLogger.Info(result.Success
+            ? $"Startup registration refreshed (exe moved?): {result.Message}"
+            : $"Startup registration reconcile failed: {result.Message}");
+    }
 
     private void SaveSettings()
     {

@@ -83,6 +83,10 @@
                 <TextBlock Text="Reuse running windows on restore:" VerticalAlignment="Center" />
                 <ToggleSwitch x:Name="ReuseToggle" IsOn="True" Toggled="OnReuseToggled" />
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Start with Windows (at sign-in):" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="StartupToggle" AutomationProperties.Name="Start with Windows" Toggled="OnStartupToggled" />
+            </StackPanel>
         </StackPanel>
 
         <TextBlock x:Name="HotkeyText" Grid.Row="7" Opacity="0.7" TextWrapping="WrapWholeWords"

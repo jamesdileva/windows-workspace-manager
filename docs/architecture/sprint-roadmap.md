@@ -190,11 +190,26 @@ features. (Requested by owner 2026-12-16; runs last, after Sprint 4.)
   the button/tray entry remains the permanent way back.
 - Settings polish: pinned-list empty-state hint.
 
+## Sprint 7 — Run-at-Logon Toggle ✅ Done 2026-12-16 (v1.2.0)
+
+**Goal:** Optional "start with Windows" — tray daemon ready at sign-in.
+
+**Scope refinements (set at sprint planning):**
+- Mechanism: **Startup-folder shortcut** (`%APPDATA%\...\Startup\
+  WindowsWorkspaceManager.lnk`, via `WScript.Shell`) created/removed only
+  when the user toggles — user-writable by design, visible in Task
+  Manager → Startup apps, no registry writes, no elevation. (Scheduled
+  tasks were tried first: `schtasks /Create` returns Access Denied for
+  standard users on the test machine — root task-folder ACLs.)
+- Persisted as `startWithWindows` in settings.json; on each launch the
+  registration is reconciled against the current exe path (a moved
+  portable exe re-registers instead of silently pointing nowhere).
+
 ---
 
 ## Future / backlog (unscheduled)
 
 - Roll-up (window shade) + quick-peek thumbnails for pinned windows
-- Run-at-logon toggle; optional elevation helper for moving admin windows
+- Optional elevation helper for moving admin windows
 - Code signing / MSIX artefact if download friction warrants it
 - Auto-update (only via new ADR)

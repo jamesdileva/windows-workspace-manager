@@ -21,8 +21,9 @@ public sealed partial class SettingsWindow : Window
         AppWindow.SetIcon("Assets/AppIcon.ico");
         // 660 (was 520): Sprint 6 added the Help button row; at 520 the
         // star-sized Pinned/Tabs row collapsed and clipped (found via
-        // README screenshot audit).
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(680, 660));
+        // README screenshot audit). 700 since Sprint 7 added the
+        // Start-with-Windows row for the same reason.
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(680, 700));
 
         Handle = WindowNative.GetWindowHandle(this);
 
@@ -81,6 +82,18 @@ public sealed partial class SettingsWindow : Window
 
     public void SetReuseWindows(bool enabled) => ReuseToggle.IsOn = enabled;
 
+    /// <summary>Arg: start-with-Windows toggle.</summary>
+    public event Action<bool>? StartWithWindowsChanged;
+
+    private bool _suppressStartupToggle;
+
+    public void SetStartWithWindows(bool enabled)
+    {
+        _suppressStartupToggle = true;
+        try { StartupToggle.IsOn = enabled; }
+        finally { _suppressStartupToggle = false; }
+    }
+
     public void SetStatus(string text) => StatusText.Text = text;
 
     /// <summary>Reflect Focus Mode state in buttons/slider (called by the controller's StateChanged).</summary>
@@ -131,6 +144,12 @@ public sealed partial class SettingsWindow : Window
 
     private void OnReuseToggled(object sender, RoutedEventArgs e)
         => ReuseWindowsChanged?.Invoke(ReuseToggle.IsOn);
+
+    private void OnStartupToggled(object sender, RoutedEventArgs e)
+    {
+        if (_suppressStartupToggle) return;
+        StartWithWindowsChanged?.Invoke(StartupToggle.IsOn);
+    }
 
     private void OnHelpClicked(object sender, RoutedEventArgs e) => HelpRequested?.Invoke();
 

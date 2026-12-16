@@ -5,6 +5,41 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Sprint 7: Run-at-Logon Toggle → v1.2.0 `.exe`
+
+**Goal (owner-requested):** optional start-at-sign-in via Settings toggle.
+
+**Built:**
+- `Core.Startup.StartupRegistration`: Startup-folder shortcut
+  (`%APPDATA%\...\Startup\WindowsWorkspaceManager.lnk` via `WScript.Shell`
+  COM) — user-writable, no elevation, no registry writes; visible in
+  Task Manager → Startup apps. Pure path/target helpers unit-tested
+  (90 tests total).
+- Settings **Start with Windows** toggle + persisted `startWithWindows`;
+  failed (de)registration reverts the toggle with a status message.
+- Launch reconciliation: when enabled, verifies the shortcut targets the
+  current exe; a moved portable exe re-registers automatically.
+
+**Mechanism change (live finding):** first implementation used a scheduled
+task via `schtasks` — standard-user creation returns *Access Denied* on
+this machine (root task-folder ACL), verified manually. Switched to the
+Startup folder before shipping; toggle failure path (revert + log) was
+observed working from the failed first attempt.
+
+**Verified live:**
+- Toggle ON via UI Automation → shortcut created targeting current exe,
+  `startWithWindows: true` persisted ✅
+- Relaunch → log "Startup registration verified" ✅
+- Launch from a copied path → log "refreshed", shortcut target updated ✅
+- Toggle OFF → shortcut removed, setting false; test artifacts cleaned ✅
+- Settings height raised again (660 → 700) for the new row; README
+  screenshot retaken showing the toggle.
+
+**Next:** post-1.0 backlog (roll-up/peeks, code signing, command-line
+capture).
+
+---
+
 ## 2026-12-16 — Sprint 6: Help & Onboarding → v1.1.0 `.exe`
 
 **Goal (owner-directed):** Make every feature and hotkey discoverable.

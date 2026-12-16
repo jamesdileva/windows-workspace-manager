@@ -24,6 +24,9 @@ public sealed record AppSettings
     /// </summary>
     public bool HasSeenWelcome { get; init; }
 
+    /// <summary>Start at Windows sign-in via the scheduled logon task (Sprint 7). Additive v1 field.</summary>
+    public bool StartWithWindows { get; init; }
+
     /// <summary>Clamp/normalise after load (missing or out-of-range fields take safe defaults).</summary>
     public AppSettings Normalized() => this with
     {

@@ -1,6 +1,6 @@
 # Windows Workspace Manager
 
-> **Status: v1.1.0 shipped** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v1.1.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), Universal App Tabs (virtual tab bar), and a first-run **Help & Hotkeys** welcome window (reopenable any time from Settings or the tray). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
+> **Status: v1.2.0 shipped** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v1.2.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), Universal App Tabs (virtual tab bar), a first-run **Help & Hotkeys** welcome window (reopenable any time), and an optional **Start with Windows** toggle (Settings). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
 
 ![Settings](docs/images/settings.png)
 
