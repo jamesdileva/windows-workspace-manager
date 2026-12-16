@@ -14,6 +14,7 @@ public sealed class WindowTracker : IDisposable
     private const uint EVENT_SYSTEM_FOREGROUND = 0x0003;
     private const uint EVENT_OBJECT_DESTROY = 0x8001;
     private const uint EVENT_OBJECT_LOCATIONCHANGE = 0x800B;
+    private const uint EVENT_OBJECT_CREATE = 0x8000;
     private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
     private const int OBJID_WINDOW = 0;
 
@@ -21,6 +22,7 @@ public sealed class WindowTracker : IDisposable
     private HWINEVENTHOOK _foregroundHook;
     private HWINEVENTHOOK _destroyHook;
     private HWINEVENTHOOK _locationHook;
+    private HWINEVENTHOOK _createHook;
     private bool _started;
 
     public WindowTracker()
@@ -37,14 +39,18 @@ public sealed class WindowTracker : IDisposable
     /// <summary>Raised when a window moves/resizes. Arg: window handle.</summary>
     public event Action<nint>? WindowLocationChanged;
 
+    /// <summary>Raised when a window is created (workspace restore waits on this). Arg: window handle.</summary>
+    public event Action<nint>? WindowCreated;
+
     public void Start()
     {
         if (_started) return;
         _foregroundHook = PInvoke.SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, default(HMODULE), _callback, 0, 0, WINEVENT_OUTOFCONTEXT);
         _destroyHook = PInvoke.SetWinEventHook(EVENT_OBJECT_DESTROY, EVENT_OBJECT_DESTROY, default(HMODULE), _callback, 0, 0, WINEVENT_OUTOFCONTEXT);
         _locationHook = PInvoke.SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, default(HMODULE), _callback, 0, 0, WINEVENT_OUTOFCONTEXT);
+        _createHook = PInvoke.SetWinEventHook(EVENT_OBJECT_CREATE, EVENT_OBJECT_CREATE, default(HMODULE), _callback, 0, 0, WINEVENT_OUTOFCONTEXT);
 
-        if (_foregroundHook.IsNull || _destroyHook.IsNull || _locationHook.IsNull)
+        if (_foregroundHook.IsNull || _destroyHook.IsNull || _locationHook.IsNull || _createHook.IsNull)
         {
             Stop();
             throw new InvalidOperationException("SetWinEventHook failed; window tracking unavailable.");
@@ -57,6 +63,7 @@ public sealed class WindowTracker : IDisposable
         if (!_foregroundHook.IsNull) { _ = PInvoke.UnhookWinEvent(_foregroundHook); _foregroundHook = default; }
         if (!_destroyHook.IsNull) { _ = PInvoke.UnhookWinEvent(_destroyHook); _destroyHook = default; }
         if (!_locationHook.IsNull) { _ = PInvoke.UnhookWinEvent(_locationHook); _locationHook = default; }
+        if (!_createHook.IsNull) { _ = PInvoke.UnhookWinEvent(_createHook); _createHook = default; }
         _started = false;
     }
 
@@ -73,6 +80,7 @@ public sealed class WindowTracker : IDisposable
                 case EVENT_SYSTEM_FOREGROUND: ForegroundChanged?.Invoke(handle); break;
                 case EVENT_OBJECT_DESTROY: WindowDestroyed?.Invoke(handle); break;
                 case EVENT_OBJECT_LOCATIONCHANGE: WindowLocationChanged?.Invoke(handle); break;
+                case EVENT_OBJECT_CREATE: WindowCreated?.Invoke(handle); break;
             }
         }
         catch

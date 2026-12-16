@@ -15,6 +15,9 @@ public sealed class TrayIconHost : IDisposable
     private readonly NotifyIcon _icon;
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _focusItem;
+    private readonly ToolStripMenuItem _exitItem;
+    private readonly List<ToolStripMenuItem> _workspaceItems = new();
+    private ToolStripSeparator? _workspaceSeparator;
     private bool _disposed;
 
     public TrayIconHost()
@@ -29,7 +32,8 @@ public sealed class TrayIconHost : IDisposable
         };
         _menu.Items.Add(_focusItem);
         _menu.Items.Add(new ToolStripSeparator());
-        _menu.Items.Add("Exit", null, (_, _) => ExitRequested?.Invoke());
+        _exitItem = new ToolStripMenuItem("Exit", null, (_, _) => ExitRequested?.Invoke());
+        _menu.Items.Add(_exitItem);
 
         _icon = new NotifyIcon
         {
@@ -51,7 +55,40 @@ public sealed class TrayIconHost : IDisposable
 
     public event Action? ExitRequested;
 
+    /// <summary>Arg: workspace index (list order = hotkey slot order).</summary>
+    public event Action<int>? WorkspaceRestoreRequested;
+
     public void SetFocusChecked(bool enabled) => _focusItem.Checked = enabled;
+
+    /// <summary>Rebuild the "Restore: …" tray section (above Exit) from current profiles.</summary>
+    public void SetWorkspaces(IReadOnlyList<string> names)
+    {
+        foreach (var item in _workspaceItems)
+        {
+            _menu.Items.Remove(item);
+            item.Dispose();
+        }
+        _workspaceItems.Clear();
+        if (_workspaceSeparator is not null)
+        {
+            _menu.Items.Remove(_workspaceSeparator);
+            _workspaceSeparator.Dispose();
+            _workspaceSeparator = null;
+        }
+        if (names.Count == 0) return;
+
+        var insertAt = _menu.Items.IndexOf(_exitItem);
+        _workspaceSeparator = new ToolStripSeparator();
+        _menu.Items.Insert(insertAt++, _workspaceSeparator);
+        for (var i = 0; i < names.Count; i++)
+        {
+            var index = i;
+            var slot = i < 9 ? $"\tCtrl+Alt+{i + 1}" : string.Empty;
+            var item = new ToolStripMenuItem($"Restore: {names[i]}{slot}", null, (_, _) => WorkspaceRestoreRequested?.Invoke(index));
+            _workspaceItems.Add(item);
+            _menu.Items.Insert(insertAt++, item);
+        }
+    }
 
     public void ShowBalloon(string title, string message)
     {

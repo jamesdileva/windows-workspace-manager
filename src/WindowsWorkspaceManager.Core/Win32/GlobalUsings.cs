@@ -31,3 +31,5 @@ global using MONITORENUMPROC = global::Windows.Win32.Graphics.Gdi.MONITORENUMPRO
 global using MONITORINFO = global::Windows.Win32.Graphics.Gdi.MONITORINFO;
 global using MONITOR_FROM_FLAGS = global::Windows.Win32.Graphics.Gdi.MONITOR_FROM_FLAGS;
 global using LPARAM = global::Windows.Win32.Foundation.LPARAM;
+global using WPARAM = global::Windows.Win32.Foundation.WPARAM;
+global using WNDENUMPROC = global::Windows.Win32.UI.WindowsAndMessaging.WNDENUMPROC;

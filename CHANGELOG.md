@@ -7,7 +7,31 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Planned
-- Sprint 3: One-click Workspaces (capture/restore profiles).
+- Sprint 4 (V2): Universal App Tabs (virtual tab bar) — pending scope decision.
+- Sprint 5 (final): Polish Pass + Audit before v1.0.
+
+## [0.3.0] - 2026-12-16
+
+One-click Workspaces plus persisted settings, on top of v0.2.0.
+
+### Added
+- Capture/restore workspaces (`profiles.json`, schema v1): enumerate
+  windows (exe path, title regex, monitor, visual bounds, pin/ghost state),
+  restore with title-evidence matching, Electron `--new-window` hints, UWP
+  URI launch targets, event-driven launch wait (8s), border-compensated
+  placement with cross-monitor double-`SetWindowPos`, reuse-vs-fresh toggle,
+  opt-in close-unlisted (default off).
+- Hotkeys `Ctrl+Alt+1..9` restore, `Ctrl+Alt+Shift+S` quick-capture; tray
+  workspace quick-launch menu; Settings workspace section.
+- Persisted `settings.json` (focus scope/opacity, reuse toggle) with atomic
+  writes and corrupt-file recovery (`.bak` backup + defaults).
+- 72 unit tests (stores, matcher, launch hints, bounds).
+
+### Known limitations
+- Relaunched apps open with default documents (command lines aren't
+  captured); minimized windows are skipped at capture.
+- Multi-monitor/mixed-DPI and elevated-window rows pending hardware/manual
+  verification (see WORKLOG Sprint 3).
 
 ## [0.2.0] - 2026-12-16
 

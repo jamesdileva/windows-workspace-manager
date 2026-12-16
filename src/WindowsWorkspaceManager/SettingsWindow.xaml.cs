@@ -52,6 +52,26 @@ public sealed partial class SettingsWindow : Window
     /// <summary>Arg: dim opacity percent (20–80).</summary>
     public event Action<double>? OpacityChangedRequested;
 
+    /// <summary>Args: workspace name (may be empty), close-unlisted checkbox.</summary>
+    public event Action<string, bool>? CaptureRequested;
+
+    /// <summary>Arg: selected workspace index (or -1).</summary>
+    public event Action<int>? RestoreRequested;
+
+    /// <summary>Arg: selected workspace index (or -1).</summary>
+    public event Action<int>? DeleteWorkspaceRequested;
+
+    /// <summary>Arg: reuse-running-windows toggle.</summary>
+    public event Action<bool>? ReuseWindowsChanged;
+
+    public void RefreshWorkspaces(IReadOnlyList<string> names)
+    {
+        WorkspaceCombo.ItemsSource = names;
+        if (names.Count > 0) WorkspaceCombo.SelectedIndex = 0;
+    }
+
+    public void SetReuseWindows(bool enabled) => ReuseToggle.IsOn = enabled;
+
     public void SetStatus(string text) => StatusText.Text = text;
 
     /// <summary>Reflect Focus Mode state in buttons/slider (called by the controller's StateChanged).</summary>
@@ -89,4 +109,16 @@ public sealed partial class SettingsWindow : Window
 
     private void OnOpacityPlusClicked(object sender, RoutedEventArgs e)
         => OpacityChangedRequested?.Invoke(Math.Min(80, _opacityPercent + 10));
+
+    private void OnCaptureClicked(object sender, RoutedEventArgs e)
+        => CaptureRequested?.Invoke(WorkspaceNameBox.Text?.Trim() ?? string.Empty, CloseUnlistedCheck.IsChecked == true);
+
+    private void OnRestoreClicked(object sender, RoutedEventArgs e)
+        => RestoreRequested?.Invoke(WorkspaceCombo.SelectedIndex);
+
+    private void OnDeleteWorkspaceClicked(object sender, RoutedEventArgs e)
+        => DeleteWorkspaceRequested?.Invoke(WorkspaceCombo.SelectedIndex);
+
+    private void OnReuseToggled(object sender, RoutedEventArgs e)
+        => ReuseWindowsChanged?.Invoke(ReuseToggle.IsOn);
 }

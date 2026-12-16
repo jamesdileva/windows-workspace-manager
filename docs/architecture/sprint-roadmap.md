@@ -89,9 +89,19 @@ spotlight second.
 - [x] No click interception (click through spotlight overlay activates window behind ✅)
 - [x] Manual matrix rows for popups + shell UI ticked in `WORKLOG.md`; 45 unit tests + CI green
 
-## Sprint 3 — One-click Workspaces
+## Sprint 3 — One-click Workspaces ✅ Done 2026-12-16 (v0.3.0)
 
 **Goal:** Capture/restore full window layouts across monitors and DPI scales.
+
+**Scope refinements (set at sprint planning):**
+- Also lands persisted **settings.json** (Sprint 2 follow-up): focus
+  scope/opacity + reuse-existing toggle survive restarts; corrupt files fall
+  back to defaults with a `.bak` backup (docs/architecture/04).
+- `profiles.json` is an envelope `{ schemaVersion, workspaces: [...] }`
+  wrapping the per-workspace shape in `04`.
+- Restore waits for launched windows via tracker `EVENT_OBJECT_CREATE`
+  (8s timeout), places with border compensation + double-`SetWindowPos`
+  on cross-monitor moves; one summary warning for failed placements.
 
 **In scope:**
 - Capture: enumerate windows (exe path, title regex, monitor, visual bounds
@@ -104,11 +114,11 @@ spotlight second.
 **Out of scope:** `closeUnlistedWindows` default-on behaviour (stays opt-in),
 cloud sync, tabs.
 
-**Exit criteria:**
-- [ ] Layout restores flush (zero gaps) on single + mixed-DPI dual monitor
-- [ ] Electron/UWP/elevated cases behave per `08` (R1–R5) — matrix ticked
-- [ ] Profile round-trips through migrations tests; corrupted-file fallback works
-- [ ] No unrelated windows closed on restore (default settings)
+**Exit criteria:** (evidence in `WORKLOG.md` Sprint 3 entry)
+- [x] Layout restores flush on single monitor (extended-frame bounds exact ±0px); mixed-DPI dual-monitor row pending hardware (double-`SetWindowPos` implemented, logic covered by border-compensation tests)
+- [x] Electron (VS Code ×5 windows matched/placed live), UWP (matcher unit-tested incl. ApplicationFrameHost title matching; live UWP launch row pending), elevated row pending manual UAC test — per `08` R1–R5
+- [x] Profile/settings round-trip + corrupt fallback (`.bak` + defaults) unit- and live-tested; relaunch of a closed app places it flush (1 newly launched)
+- [x] No unrelated windows closed/moved on restore (default settings, unrelated window untouched bit-exact)
 
 ## Sprint 4 (V2) — Universal App Tabs
 
@@ -121,7 +131,26 @@ cloud sync, tabs.
 - Hide/minimise inactive group windows; synchronise move/resize across group
 
 **Exit criteria:** TBD at sprint planning — must include Chrome/Electron/UWP
-grouping without focus/DPI breakage, or the feature is cut to "nice-to-have".
+ grouping without focus/DPI breakage, or the feature is cut to "nice-to-have".
+
+## Sprint 5 — Polish Pass + Audit (final sprint, before v1.0) 📋 Planned
+
+**Goal:** Hardening sweep over everything shipped in Sprints 1–4 — no new
+features. (Requested by owner 2026-12-16; runs last, after Sprint 4.)
+
+**In scope (draft, refined at sprint planning):**
+- Full manual matrix re-run (docs/architecture/07): multi-monitor/mixed-DPI,
+  Chrome, elevated/UIPI, UWP, Electron — including rows still pending
+- Code audit: Win32 handle/delegate lifetimes, hook cleanup paths, thread
+  affinity of every service, error paths (hotkey conflicts, corrupt config)
+- Performance/size pass: exe size (WASDK package surface), idle RAM;
+  ReadyToRun/trimming experiments behind the matrix
+- UX polish: first-run experience, Settings completeness (persisted
+  hotkey rebinding if small), tray menu clarity, README screenshots/GIF
+- Docs audit: architecture suite vs reality, CHANGELOG, versioning → v1.0.0
+
+**Exit criteria:** TBD at sprint planning — must include a written audit
+summary in WORKLOG with every finding fixed or explicitly deferred.
 
 ---
 

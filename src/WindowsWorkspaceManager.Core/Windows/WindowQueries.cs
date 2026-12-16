@@ -22,6 +22,12 @@ public static class WindowQueries
     public static bool IsWindow(nint handle)
         => handle != 0 && PInvoke.IsWindow(ToHwnd(handle)).Value != 0;
 
+    public static bool IsWindowVisibleSafe(nint handle)
+        => handle != 0 && PInvoke.IsWindowVisible(ToHwnd(handle)).Value != 0;
+
+    public static bool IsIconic(nint handle)
+        => handle != 0 && PInvoke.IsIconic(ToHwnd(handle)).Value != 0;
+
     /// <summary>
     /// Root owner of a window (its top-level owner, itself if unowned).
     /// Dim/spotlight layers sit behind this window so owned popups, dialogs

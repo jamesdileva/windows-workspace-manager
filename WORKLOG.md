@@ -5,6 +5,44 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Sprint 3: One-click Workspaces → v0.3.0 `.exe`
+
+**Goal:** Capture/restore full layouts; persist settings/profiles safely.
+
+**Built:**
+- Core.Config: `AppSettings`/`SettingsStore`, `ProfileStore` (envelope
+  `{schemaVersion, workspaces}`), atomic writes, corrupt fallback with
+  `.bak` backup, schema-version handling (docs/architecture/04).
+- Core.Workspaces: `WindowEnumerator` (UWP-cloaked/toolwindow/shell/own
+  filtering; minimized windows excluded from capture after live finding),
+  scoring `WindowMatcher` (path+title additive; ApplicationFrameHost
+  title-based matching), `LaunchHints` (Electron `--new-window`, UWP URIs),
+  `WindowMover` (border compensation + cross-monitor double-`SetWindowPos`),
+  `WorkspaceService` (two-phase restore: title-evidence matches → launch
+  fresh via tracker CREATE events (8s) → path-only fallback; opt-in
+  close-unlisted, default off). Tracker gained `EVENT_OBJECT_CREATE`.
+- App: `Ctrl+Alt+1..9` restore, `Ctrl+Alt+Shift+S` quick-capture, tray
+  workspace menu, Settings workspace section (name/capture/combo/reuse
+  toggle), settings persistence wired to focus state changes. 72 tests.
+
+**Verified live:**
+- Capture via Settings UI: `profiles.json` entries byte-match independently
+  measured extended-frame bounds for both test Notepads ✅
+- Mutate (move one, close the other, spawn unrelated) → `Ctrl+Alt+1`:
+  moved window restored **exact** (±0px), closed window relaunched and
+  placed exact ("9 placed (1 newly launched)" incl. 5 VS Code windows
+  matched by path+title), unrelated window untouched bit-exact ✅
+- Persistence: scope→PerMonitor + opacity 50→60 via UI Automation survive
+  restart (settings.json + log "Loaded … scope=PerMonitor opacity=60%") ✅
+- Corrupt `profiles.json` → WARN recovery, `.bak` preserved, daemon alive ✅
+- Pending rows (honest): mixed-DPI dual monitor (single-monitor machine),
+  Chrome (not installed), elevated/UIPI + live UWP launch (matcher
+  unit-tested) — all rolled into Sprint 5 audit matrix.
+
+**Next:** Sprint 4 (V2 tabs, scope decision) then Sprint 5 polish+audit (owner-requested final sprint, added to roadmap).
+
+---
+
 ## 2026-12-16 — Sprint 2: Focus Mode dimming → v0.2.0 `.exe`
 
 **Goal:** Dim everything except the focused window — Spotlight + Per-monitor

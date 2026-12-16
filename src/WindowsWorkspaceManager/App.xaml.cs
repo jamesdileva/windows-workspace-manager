@@ -1,8 +1,10 @@
 ﻿using Microsoft.UI.Xaml;
+using WindowsWorkspaceManager.Core.Config;
 using WindowsWorkspaceManager.Core.Focus;
 using WindowsWorkspaceManager.Core.Hotkeys;
 using WindowsWorkspaceManager.Core.Pinning;
 using WindowsWorkspaceManager.Core.Windows;
+using WindowsWorkspaceManager.Core.Workspaces;
 using WindowsWorkspaceManager.Focus;
 using WindowsWorkspaceManager.Tray;
 
@@ -19,6 +21,8 @@ public partial class App : Application
     private const int HotkeyIdTogglePin = 1;
     private const int HotkeyIdToggleGhost = 2;
     private const int HotkeyIdToggleFocus = 3;
+    private const int HotkeyIdRestoreBase = 10; // 10..18 = Ctrl+Alt+1..9
+    private const int HotkeyIdCapture = 19;
 
     private Mutex? _mutex;
     private SettingsWindow? _settings;
@@ -27,6 +31,12 @@ public partial class App : Application
     private HotkeyService? _hotkeys;
     private WindowTracker? _tracker;
     private FocusController? _focus;
+    private WorkspaceService? _workspaces;
+
+    private AppSettings _appSettings = new();
+    private List<WorkspaceProfile> _profiles = new();
+    private string _settingsPath = string.Empty;
+    private string _profilesPath = string.Empty;
 
     private readonly PinService _pins = new();
     private readonly GhostService _ghosts = new();
@@ -49,6 +59,15 @@ public partial class App : Application
     {
         FileLogger.Initialize();
         FileLogger.Info($"Windows Workspace Manager starting (pid {Environment.ProcessId}).");
+
+        var dataDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "WindowsWorkspaceManager");
+        _settingsPath = Path.Combine(dataDir, "settings.json");
+        _profilesPath = Path.Combine(dataDir, "profiles.json");
+        _appSettings = SettingsStore.Load(_settingsPath, message => FileLogger.Warn(message));
+        _profiles = ProfileStore.Load(_profilesPath, message => FileLogger.Warn(message));
+        FileLogger.Info($"Loaded {_profiles.Count} workspace profile(s); settings scope={_appSettings.FocusScope} opacity={_appSettings.FocusOpacityPercent}% reuse={_appSettings.ReuseExistingWindows}.");
 
         _mutex = new Mutex(initiallyOwned: true, @"Local\WindowsWorkspaceManager.Singleton", out var createdNew);
         if (!createdNew)
@@ -82,7 +101,17 @@ public partial class App : Application
         _settings.FocusToggleRequested += () => _focus?.Toggle();
         _settings.FocusScopeRequested += () => _focus?.SetScope(_focus.Scope == FocusScope.Spotlight ? FocusScope.PerMonitor : FocusScope.Spotlight);
         _settings.OpacityChangedRequested += pct => _focus?.SetOpacityPercent(pct);
+        _settings.CaptureRequested += (name, closeUnlisted) => CaptureWorkspace(name, closeUnlisted);
+        _settings.RestoreRequested += index => _ = RestoreProfileByIndexAsync(index);
+        _settings.DeleteWorkspaceRequested += index => DeleteWorkspace(index);
+        _settings.ReuseWindowsChanged += enabled =>
+        {
+            _appSettings = _appSettings with { ReuseExistingWindows = enabled };
+            SaveSettings();
+            FileLogger.Info($"Reuse-existing-windows = {enabled}.");
+        };
         _settings.ExitRequested += ExitApp;
+        _tray.WorkspaceRestoreRequested += index => _ = RestoreProfileByIndexAsync(index);
 
         _hotkeyHook = new HotkeyMessageHook(hostHandle);
         _hotkeyHook.HotkeyPressed += id =>
@@ -90,6 +119,9 @@ public partial class App : Application
             if (id == HotkeyIdTogglePin) TogglePin(WindowQueries.GetForegroundWindowHandle());
             else if (id == HotkeyIdToggleGhost) ToggleGhost(WindowQueries.GetForegroundWindowHandle());
             else if (id == HotkeyIdToggleFocus) _focus?.Toggle();
+            else if (id == HotkeyIdCapture) CaptureWorkspace(string.Empty, closeUnlistedWindows: false);
+            else if (id >= HotkeyIdRestoreBase && id < HotkeyIdRestoreBase + 9)
+                _ = RestoreProfileByIndexAsync(id - HotkeyIdRestoreBase);
         };
         _hotkeyHook.Install();
 
@@ -97,15 +129,27 @@ public partial class App : Application
         RegisterHotkeyOrWarn("Ctrl+Alt+T", HotkeyIdTogglePin);
         RegisterHotkeyOrWarn("Ctrl+Alt+G", HotkeyIdToggleGhost);
         RegisterHotkeyOrWarn("Ctrl+Alt+F", HotkeyIdToggleFocus);
+        for (var slot = 0; slot < 9; slot++)
+            RegisterHotkeyOrWarn($"Ctrl+Alt+{slot + 1}", HotkeyIdRestoreBase + slot);
+        RegisterHotkeyOrWarn("Ctrl+Alt+Shift+S", HotkeyIdCapture);
 
         _focus = new FocusController(message => FileLogger.Info(message));
         _focus.StateChanged += message =>
         {
             FileLogger.Info(message);
+            _appSettings = _appSettings with
+            {
+                FocusScope = _focus.Scope,
+                FocusOpacityPercent = Math.Round(_focus.OpacityAlpha * 100.0 / 255.0),
+            };
+            SaveSettings();
             _settings.SetStatus(message);
             _settings.SetFocusUi(_focus.Enabled, _focus.Scope, _focus.OpacityAlpha);
             _tray.SetFocusChecked(_focus.Enabled);
         };
+        // Apply persisted focus preferences (StateChanged persists them back normalised).
+        _focus.SetScope(_appSettings.FocusScope);
+        _focus.SetOpacityPercent(_appSettings.FocusOpacityPercent);
 
         _pins.VisualModeChanged += OnVisualModeChanged;
         _pins.PinnedWindowsChanged += RefreshSettingsList;
@@ -135,6 +179,9 @@ public partial class App : Application
             }
         };
         _tracker.Start();
+        _workspaces = new WorkspaceService(_tracker, _pins, _ghosts, message => FileLogger.Info(message));
+        RefreshWorkspacesUi();
+        _settings.SetReuseWindows(_appSettings.ReuseExistingWindows);
         RefreshSettingsList();
         _settings.SetStatus("Running in the tray. Focus a window and press Ctrl+Alt+T to pin it.");
         FileLogger.Info("Daemon ready (tray, hotkeys, tracker).");
@@ -232,6 +279,96 @@ public partial class App : Application
         }
     }
 
+    // ---- Workspaces (Sprint 3) ----------------------------------------------
+
+    private void SaveSettings()
+    {
+        try { SettingsStore.Save(_settingsPath, _appSettings); }
+        catch (Exception ex) { FileLogger.Warn($"Could not save settings: {ex.Message}"); }
+    }
+
+    private void SaveProfiles()
+    {
+        try { ProfileStore.Save(_profilesPath, _profiles); }
+        catch (Exception ex) { FileLogger.Warn($"Could not save profiles: {ex.Message}"); }
+    }
+
+    private void RefreshWorkspacesUi()
+    {
+        // List order binds hotkey slots 1..9 (first nine profiles).
+        for (var i = 0; i < _profiles.Count; i++)
+        {
+            var label = i < 9 ? $"Ctrl+Alt+{i + 1}" : null;
+            if (_profiles[i].Hotkey != label)
+                _profiles[i] = _profiles[i] with { Hotkey = label };
+        }
+        var names = _profiles.Select(p => p.WorkspaceName).ToArray();
+        _settings?.RefreshWorkspaces(names);
+        _tray?.SetWorkspaces(names);
+    }
+
+    private void CaptureWorkspace(string name, bool closeUnlistedWindows)
+    {
+        if (_workspaces is null) return;
+        var trimmed = string.IsNullOrWhiteSpace(name)
+            ? $"Captured {DateTime.Now:HH:mm:ss}"
+            : name.Trim();
+        var profile = _workspaces.Capture(trimmed, closeUnlistedWindows);
+
+        // Re-capturing under an existing name replaces that profile.
+        _profiles.RemoveAll(p => string.Equals(p.WorkspaceName, trimmed, StringComparison.OrdinalIgnoreCase));
+        _profiles.Add(profile);
+        RefreshWorkspacesUi();
+        SaveProfiles();
+        var message = $"Captured workspace '{trimmed}' ({profile.Windows.Count} windows).";
+        FileLogger.Info(message);
+        _settings?.SetStatus(message);
+    }
+
+    private void DeleteWorkspace(int index)
+    {
+        if (index < 0 || index >= _profiles.Count)
+        {
+            _settings?.SetStatus("No workspace selected to delete.");
+            return;
+        }
+        var name = _profiles[index].WorkspaceName;
+        _profiles.RemoveAt(index);
+        RefreshWorkspacesUi();
+        SaveProfiles();
+        var message = $"Deleted workspace '{name}'.";
+        FileLogger.Info(message);
+        _settings?.SetStatus(message);
+    }
+
+    private async Task RestoreProfileByIndexAsync(int index)
+    {
+        if (_workspaces is null) return;
+        if (index < 0 || index >= _profiles.Count)
+        {
+            var message = $"No workspace in slot {index + 1} — capture one first (Ctrl+Alt+Shift+S).";
+            FileLogger.Info(message);
+            _settings?.SetStatus(message);
+            return;
+        }
+
+        var profile = _profiles[index];
+        _settings?.SetStatus($"Restoring '{profile.WorkspaceName}'…");
+        try
+        {
+            var summary = await _workspaces.RestoreAsync(profile, _appSettings.ReuseExistingWindows);
+            var message = summary.Describe(profile.WorkspaceName);
+            _settings?.SetStatus(message);
+            if (summary.Failed > 0)
+                _tray?.ShowBalloon("Workspace restore", message);
+        }
+        catch (Exception ex)
+        {
+            FileLogger.Error($"Workspace restore '{profile.WorkspaceName}' failed", ex);
+            _settings?.SetStatus($"Restore failed: {ex.Message}");
+        }
+    }
+
     private void RefreshSettingsList()
     {
         _pins.PruneDead();
@@ -253,6 +390,7 @@ public partial class App : Application
         _exiting = true;
         FileLogger.Info("Exit requested — restoring all windows and shutting down.");
 
+        try { SaveSettings(); } catch { }
         try { _tracker?.Dispose(); } catch { /* best-effort cleanup */ }
         try { _focus?.Dispose(); } catch { }
         try { _hotkeyHook?.Dispose(); } catch { }

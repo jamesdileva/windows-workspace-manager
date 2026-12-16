@@ -24,3 +24,6 @@ CloseHandle
 EnumDisplayMonitors
 GetMonitorInfoW
 MonitorFromWindow
+EnumWindows
+PostMessageW
+IsIconic
