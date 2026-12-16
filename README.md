@@ -1,6 +1,14 @@
 # Windows Workspace Manager
 
-> **Status: Sprint 4 complete — v0.4.0 ships a single-file `.exe`** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v0.4.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), and Universal App Tabs (virtual tab bar). Next: Sprint 5 polish + audit (final, before v1.0). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
+> **Status: v1.0.0 shipped** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v1.0.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), and Universal App Tabs (virtual tab bar) — after the Sprint 5 polish + audit pass. Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
+
+![Settings](docs/images/settings.png)
+
+*Settings: pinning/ghost actions, Focus Mode scope + dim strength, tab grouping, and workspaces.*
+
+![Tab bar](docs/images/tabbar.png)
+
+*Virtual tab bar over grouped windows (no reparenting — each window stays native).*
 
 A lightweight, open-source replacement for the paywalled parts of DisplayFusion, Stardock Groupy, and WindowTop — **no kernel drivers, no fragile registry hacks, no account, no telemetry.**
 
@@ -31,12 +39,12 @@ Requires the .NET 10 SDK on Windows. The app is **x64-only** (ADR-0001/0002):
 dotnet build WindowsWorkspaceManager.sln -c Release -p:Platform=x64
 dotnet test WindowsWorkspaceManager.sln -c Release -p:Platform=x64
 
-# Single-file, self-contained exe (~339 MB; see WORKLOG.md Sprint 1 for size notes):
+# Single-file, self-contained, compressed exe (~109 MB; Sprint 5 audit):
 dotnet publish src/WindowsWorkspaceManager/WindowsWorkspaceManager.csproj `
   -c Release -p:Platform=x64 -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:PublishTrimmed=false `
-  -o artifacts/sprint1-exe
-# → artifacts/sprint1-exe/WindowsWorkspaceManager.exe (double-click; runs in tray)
+  -o artifacts/publish
+# → artifacts/publish/WindowsWorkspaceManager.exe (double-click; runs in tray)
 ```
 
 Usage: focus any window → `Ctrl+Alt+T` pins it (amber border), `Ctrl+Alt+G`

@@ -4,6 +4,7 @@
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>WindowsWorkspaceManager</RootNamespace>
+    <Version>1.0.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
     <Platforms>x64</Platforms>
@@ -61,7 +62,12 @@
   -->
   <ItemGroup>
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <!-- Sprint 5 audit: sub-packages instead of the meta package. The meta
+         drags in AI/ML/Widgets/Search/WebView2 runtimes this app never uses;
+         WinUI+Foundation cover everything we use (smoke-verified incl.
+         Settings controls). Compressed exe: 135MB -> 109MB. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
   </ItemGroup>
   <ItemGroup>
@@ -84,5 +90,8 @@
   <PropertyGroup>
     <PublishReadyToRun>False</PublishReadyToRun>
     <PublishTrimmed>False</PublishTrimmed>
+    <!-- Sprint 5 audit: compressed single-file 339MB -> 135MB, smoke-verified
+         (slightly slower first extraction; standard .NET bundle caching applies). -->
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
 </Project>

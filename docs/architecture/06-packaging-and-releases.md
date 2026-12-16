@@ -14,11 +14,13 @@ dotnet publish src/WindowsWorkspaceManager/WindowsWorkspaceManager.csproj `
   -p:PublishSingleFile=true -p:PublishTrimmed=false
 ```
 
-Sprint 1 measurement: 338,809,548-byte exe (~323 MiB). The size is dominated
-by the full Windows App SDK runtime pulled in by the meta-package (AI/ML/
-Widgets/Search/WebView2 components this app does not use) plus self-extract
-content — trimming the package reference surface is tracked optimisation
-backlog before v0.2, not a Sprint 1 blocker.
+Size history: Sprint 1 shipped 338,809,548 bytes. Sprint 5 audit reduced
+this with (a) single-file compression (`EnableCompressionInSingleFile`:
+339 MB → 135 MB, smoke-verified) and (b) sub-package references
+(`Microsoft.WindowsAppSDK.WinUI` + `.Foundation` instead of the meta
+package, dropping AI/ML/Widgets/Search/WebView2 runtimes this app never
+uses: → ~109 MB). First launch extracts the bundle (standard .NET
+single-file caching applies).
 
 Trimming (`PublishTrimmed`) is **off by default** — WinUI 3/XAML is
 reflection-heavy; enable only behind a full manual verification pass. If exe

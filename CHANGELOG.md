@@ -7,7 +7,36 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Planned
-- Sprint 5 (final): Polish Pass + Audit before v1.0.
+- Post-1.0 backlog: code signing, command-line capture for relaunch fidelity,
+  run-at-logon toggle (see sprint-roadmap.md).
+
+## [1.0.0] - 2026-12-16
+
+Polish Pass + Audit release (Sprint 5). No new features; hardening,
+size reduction, and a full regression re-run over Sprints 1–4.
+
+### Fixed (audit findings)
+- Workspace restore: `Process` handle leaked on the fast path; synchronous
+  `WaitForInputIdle` could freeze the UI thread (now off-thread);
+  `ConfigureAwait(false)` could mutate pin/ghost state off the UI thread
+  (now UI-context continuations); overlapping restores could race
+  (in-progress guard added).
+- Shell/transient windows (taskbar flyouts, Start/Search, desktop) can no
+  longer be pinned.
+- Restore launch timeouts are now logged.
+
+### Changed
+- Exe size 339 MB → ~109 MB: single-file compression + Windows App SDK
+  sub-package references (drops unused AI/ML/Widgets/Search/WebView2).
+- First run shows a tray balloon explaining the hotkeys.
+
+### Verified
+- Live regression: pin/ghost, Firefox, focus spotlight adjacency,
+  workspace capture/restore incl. UWP Calculator relaunch, tab
+  group/switch/ungroup, Task Manager UIPI restore-place failure.
+  Deferred manual rows (explicit): Chrome (not installed), multi-monitor
+  mixed-DPI (single-display machine), direct hotkey-on-elevated-window
+  (synthetic input is UIPI-blocked; restore path verified instead).
 
 ## [0.4.0] - 2026-12-16
 

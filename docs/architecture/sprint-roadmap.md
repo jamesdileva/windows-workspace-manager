@@ -145,7 +145,15 @@ cloud sync, tabs.
 - [x] Modifier-drag grouping works live (topmost-at-drop target selection); bar glued above active member and follows its moves
 - [x] Electron window as group member verified (VS Code grouped via drag evaluation); standard-frame apps verified; UWP/multi-monitor-DPI rows pending Sprint 5 audit (grouping is HWND-generic, no `SetParent` anywhere)
 
-## Sprint 5 — Polish Pass + Audit (final sprint, before v1.0) 📋 Planned
+## Sprint 5 — Polish Pass + Audit (final sprint, before v1.0) ✅ Done 2026-12-16 (v1.0.0)
+
+**Plan:** systematic code audit (handle/delegate lifetimes, hook cleanup,
+thread affinity, error paths) with fixes landed same-sprint; package-size
+experiments (single-file compression, WASDK package surface); full live
+regression matrix on the final build incl. previously pending rows
+(Firefox as browser row, elevated-target UIPI via Task Manager, UWP via
+Calculator); UX polish (first-run tray balloon, README screenshots);
+docs audit; ship **v1.0.0**.
 
 **Goal:** Hardening sweep over everything shipped in Sprints 1–4 — no new
 features. (Requested by owner 2026-12-16; runs last, after Sprint 4.)
@@ -161,8 +169,12 @@ features. (Requested by owner 2026-12-16; runs last, after Sprint 4.)
   hotkey rebinding if small), tray menu clarity, README screenshots/GIF
 - Docs audit: architecture suite vs reality, CHANGELOG, versioning → v1.0.0
 
-**Exit criteria:** TBD at sprint planning — must include a written audit
-summary in WORKLOG with every finding fixed or explicitly deferred.
+**Exit criteria:** (evidence + audit summary in `WORKLOG.md` Sprint 5 entry)
+- [x] Written audit summary in WORKLOG: every finding fixed same-sprint or explicitly deferred with rationale
+- [x] Full regression matrix re-run live on the final build (pin/ghost, Firefox, focus, workspace incl. UWP Calculator relaunch, tabs, TaskMgr UIPI restore-place)
+- [x] Exe size reduced 339 MB → ~109 MB (compression + WASDK sub-packages), smoke-verified
+- [x] Docs audit applied (README version/screenshots, 02/05/06 architecture updates, CHANGELOG 1.0.0)
+- [x] Shipped as v1.0.0 (single-file exe, CI green)
 
 ---
 

@@ -11,20 +11,24 @@ UI calls services; services never call UI (events/callbacks flow upward).
 ```
 src/
   WindowsWorkspaceManager/          # WinUI 3 app shell (tray, windows) — thin
-    App.xaml(.cs)  MainWindow  SettingsWindow  WorkspacePicker
-    Tray/                           NotifyIcon host, context menu
-    Packaging/  app.manifest (PerMonitorV2)
-  WindowsWorkspaceManager.Core/     # net10.0-windows, no UI refs
-    Win32/                          CsWin32 NativeMethods + PInvoke wrappers
+    App.xaml(.cs)  SettingsWindow  PinOverlayWindow  DimOverlayWindow  TabBarWindow
+    Tray/                           NotifyIcon host, context menu, hotkey message hook
+    Focus/                          FocusController (overlay orchestration + fades)
+    Tabs/                           TabGroupController (groups, drag detection, bar sync)
+    app.manifest (PerMonitorV2)
+  WindowsWorkspaceManager.Core/     # net10.0-windows10.0.26100.0, no UI refs
+    NativeMethods.txt               # project root: CsWin32 allowlist (generated class: Windows.Win32.PInvoke)
+    Win32/                          Global type aliases for generated types
     Windows/                        WindowEnumerator, WindowTracker (WinEventHook),
-                                    WindowMover (SetWindowPos + border compensation)
+                                    WindowMover (SetWindowPos + border compensation),
+                                    WindowQueries, WindowStyleHelper, InputState
     Pinning/                        PinService, GhostService
-    Focus/                          DimmingService, OverlayWindow logic (non-UI part)
-    Workspaces/                     Capture/Restore, matching, launch
-    Hotkeys/                        RegisterHotKey service
-    Monitors/                       Monitor enumeration, DPI helpers
-    Config/                         Settings + profile (de)serialisation, schema
-    Tabs/                           (V2) virtual tab bar controller
+    Focus/                          FocusScope, FocusGeometry, ForegroundClassifier
+    Workspaces/                     Capture/Restore, matching, launch hints, profile schema
+    Hotkeys/                        RegisterHotKey service, chord parsing
+    Monitors/                       Monitor enumeration (MonitorQueries)
+    Config/                         Settings + profile stores (atomic, corrupt fallback)
+    Tabs/                           TabGroup model, DropOverlap geometry
 tests/
   WindowsWorkspaceManager.Core.Tests/
 ```

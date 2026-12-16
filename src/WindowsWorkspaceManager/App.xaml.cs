@@ -62,12 +62,13 @@ public partial class App : Application
 
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
-        FileLogger.Initialize();
-        FileLogger.Info($"Windows Workspace Manager starting (pid {Environment.ProcessId}).");
-
         var dataDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "WindowsWorkspaceManager");
+        var isFirstRun = !Directory.Exists(dataDir);
+
+        FileLogger.Initialize();
+        FileLogger.Info($"Windows Workspace Manager starting (pid {Environment.ProcessId}).");
         _settingsPath = Path.Combine(dataDir, "settings.json");
         _profilesPath = Path.Combine(dataDir, "profiles.json");
         _appSettings = SettingsStore.Load(_settingsPath, message => FileLogger.Warn(message));
@@ -207,6 +208,12 @@ public partial class App : Application
         RefreshSettingsList();
         _settings.SetStatus("Running in the tray. Focus a window and press Ctrl+Alt+T to pin it.");
         FileLogger.Info("Daemon ready (tray, hotkeys, tracker).");
+        if (isFirstRun)
+        {
+            _tray?.ShowBalloon(
+                "Windows Workspace Manager",
+                "Running in the tray. Ctrl+Alt+T pin · Ctrl+Alt+G ghost · Ctrl+Alt+F focus · Ctrl+Alt+1..9 workspaces. Double-click the tray icon for Settings.");
+        }
     }
 
     private void RegisterHotkeyOrWarn(string chordText, int expectedId)
@@ -363,9 +370,18 @@ public partial class App : Application
         _settings?.SetStatus(message);
     }
 
+    private bool _restoreInProgress;
+
     private async Task RestoreProfileByIndexAsync(int index)
     {
         if (_workspaces is null) return;
+        if (_restoreInProgress)
+        {
+            FileLogger.Info("Workspace restore ignored: another restore is already in progress.");
+            _settings?.SetStatus("Workspace restore already in progress…");
+            return;
+        }
+        _restoreInProgress = true;
         if (index < 0 || index >= _profiles.Count)
         {
             var message = $"No workspace in slot {index + 1} — capture one first (Ctrl+Alt+Shift+S).";
@@ -376,6 +392,7 @@ public partial class App : Application
 
         var profile = _profiles[index];
         _settings?.SetStatus($"Restoring '{profile.WorkspaceName}'…");
+        FileLogger.Info($"Restore started: '{profile.WorkspaceName}' ({profile.Windows.Count} windows, reuse={_appSettings.ReuseExistingWindows}).");
         try
         {
             var summary = await _workspaces.RestoreAsync(profile, _appSettings.ReuseExistingWindows);
@@ -388,6 +405,10 @@ public partial class App : Application
         {
             FileLogger.Error($"Workspace restore '{profile.WorkspaceName}' failed", ex);
             _settings?.SetStatus($"Restore failed: {ex.Message}");
+        }
+        finally
+        {
+            _restoreInProgress = false;
         }
     }
 

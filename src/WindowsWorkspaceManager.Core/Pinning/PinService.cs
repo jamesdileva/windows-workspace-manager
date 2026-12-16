@@ -120,6 +120,12 @@ public sealed class PinService
         if (handle == 0 || _pinned.Contains(handle)) return false;
         if (!WindowQueries.IsWindow(handle)) return false;
         if (WindowQueries.GetProcessId(handle) == (uint)Environment.ProcessId) return false; // never pin ourselves
+        // Never pin shell surfaces (desktop, taskbar, Start/Search, flyouts):
+        // they are not user documents and topmost-ing them is never desired
+        // (audit finding: a taskbar flyout was pinned in Sprint 1 testing).
+        var info = WindowQueries.GetWindowInfo(handle);
+        if (info is not null && Focus.ForegroundClassifier.IsExcluded(info.ClassName, info.Title, isOwnProcess: false))
+            return false;
         return true;
     }
 

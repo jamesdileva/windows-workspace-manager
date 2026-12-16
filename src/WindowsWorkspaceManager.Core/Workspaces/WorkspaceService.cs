@@ -84,7 +84,10 @@ public sealed class WorkspaceService
         {
             if (assignments.ContainsKey(i)) continue;
             var entry = profile.Windows[i];
-            var handle = await LaunchAndWaitAsync(entry, snapshotHandles, usedHandles, cancellationToken).ConfigureAwait(false);
+            // No ConfigureAwait(false) anywhere in restore: continuations must
+            // stay on the caller's UI thread, which owns Pin/Ghost state
+            // (tracker callbacks mutate the same collections on that thread).
+            var handle = await LaunchAndWaitAsync(entry, snapshotHandles, usedHandles, cancellationToken);
             if (handle != 0)
             {
                 assignments[i] = (handle, true);
@@ -188,7 +191,7 @@ public sealed class WorkspaceService
             ? LaunchHints.ArgumentsForExecutable(target)
             : entry.LaunchArgs;
 
-        Process? process = null;
+        Process? process;
         try
         {
             var startInfo = isUriTarget
@@ -201,15 +204,18 @@ public sealed class WorkspaceService
             _log($"Workspace restore: launching '{target}' failed: {ex.Message}");
             return 0;
         }
+        using var processGuard = process; // disposed on ALL return paths (audit F1)
 
-        try
+        // Off-thread: WaitForInputIdle blocks up to 3s and must not freeze the UI.
+        if (process is not null)
         {
-            if (process is not null && !process.HasExited)
+            var started = process;
+            await Task.Run(() =>
             {
-                try { _ = process.WaitForInputIdle(3000); } catch { /* app may delegate to a running instance */ }
-            }
+                try { if (!started.HasExited) _ = started.WaitForInputIdle(3000); }
+                catch { /* app may delegate to a running instance / exit immediately */ }
+            });
         }
-        catch { /* HasExited race — the wait below is authoritative */ }
 
         // Fast path: the window may already exist (Electron delegates and the
         // launcher process exits immediately with a new window open).
@@ -233,10 +239,11 @@ public sealed class WorkspaceService
             timeout.CancelAfter(LaunchTimeout);
             try
             {
-                return await completion.Task.WaitAsync(timeout.Token).ConfigureAwait(false);
+                return await completion.Task.WaitAsync(timeout.Token);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
+                _log($"Workspace restore: launch wait timed out for '{entry.AppName}' ({entry.Title}).");
                 return 0; // launch timeout: counted as failed by the caller
             }
         }
@@ -244,7 +251,6 @@ public sealed class WorkspaceService
         {
             _tracker.WindowCreated -= OnWindowEvent;
             _tracker.ForegroundChanged -= OnWindowEvent;
-            process?.Dispose();
         }
     }
 

@@ -5,6 +5,55 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Sprint 5: Polish Pass + Audit (final) → v1.0.0 `.exe`
+
+**Goal:** Hardening sweep over Sprints 1–4, no new features. Ship v1.0.0.
+
+**Audit findings — fixed same sprint:**
+1. `WorkspaceService`: `Process` handle leaked on the launch fast path
+   (now `using` guard on all paths).
+2. `WorkspaceService`: synchronous `WaitForInputIdle(3000)` blocked the UI
+   thread per launch (now `Task.Run`).
+3. `WorkspaceService`: `ConfigureAwait(false)` let restore continuations
+   mutate pin/ghost collections off the UI thread, racing tracker
+   callbacks (removed; restores stay on UI context).
+4. `PinService`: shell/transient windows (taskbar flyout pinned in Sprint 1
+   testing) are now rejected via `ForegroundClassifier` in `CanPin`.
+5. Overlapping workspace restores could race (double hotkey/tray clicks):
+   in-progress guard + start log; launch timeouts now logged.
+6. First-run tray balloon when `%AppData%` data dir is fresh (smoke-verified
+   with moved-aside data dir; no crash).
+
+**Size experiments (measured, smoke-verified):**
+- Single-file compression: 338,890,638 → 134,656,771 bytes.
+- WASDK sub-packages (`WinUI`+`Foundation` vs meta): → 108,566,987 bytes
+  final. Settings controls (ComboBox/ToggleSwitch/ListView) verified
+  rendering; adopted. Trimming remains off (WinUI reflection).
+
+**Full live regression on the final build:**
+- Pin/ghost cycle (Notepad) ✅ · Firefox pin/unpin ✅ (browser row;
+  Chrome not installed on this machine — deferred to user verification)
+- Focus spotlight: alpha 128, enum-adjacent below active ✅
+- Workspace: UWP Calculator captured as AFH entry, closed, restored via
+  relaunch (`calculator://`) and placed at exact captured rect ✅;
+  TaskMgr restore-place fails gracefully (UIPI) with summary count ✅
+- Tabs: group/switch/ungroup ✅ (re-verified)
+- Direct hotkey-on-elevated-window: synthetic input is discarded by UIPI
+  before reaching the handler (expected OS behaviour — no log line);
+  the programmatic `SetWindowPos` UIPI path is verified via restore.
+  Manual row for the owner: focus an admin window, press Ctrl+Alt+T,
+  expect "Couldn't pin" status/balloon + `Pin failed` log line.
+- Multi-monitor/mixed-DPI: still pending hardware (single-display machine);
+  logic unit-tested. Explicitly deferred, not claimed.
+
+**Deferred (explicit, post-1.0 backlog):** Chrome live row, multi-monitor
+live row, direct elevated-hotkey manual row, command-line capture for
+relaunch fidelity, code signing, run-at-logon.
+
+**Next:** v1.0.0 release (this entry). Future work per roadmap backlog.
+
+---
+
 ## 2026-12-16 — Sprint 4: Universal App Tabs (virtual tab bar) → v0.4.0 `.exe`
 
 **Goal:** Group arbitrary windows under a floating tab bar — ADR-0003
