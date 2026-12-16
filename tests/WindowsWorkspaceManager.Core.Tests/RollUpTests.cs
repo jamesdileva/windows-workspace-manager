@@ -30,6 +30,18 @@ public class RollUpTests
     }
 
     [Theory]
+    [InlineData(34, 34, 493, false)]    // at requested rolled height: keep state
+    [InlineData(236, 236, 543, false)]  // Explorer min-height clamp (actual rolled height): keep state
+    [InlineData(271, 271, 472, false)]  // VS Code/Electron min-height clamp: keep state
+    [InlineData(543, 236, 543, false)]  // at original height (peek expand in flight): keep state
+    [InlineData(400, 236, 543, true)]   // manually resized between rolled and original: forget state
+    [InlineData(600, 34, 493, true)]    // manually enlarged past original: forget state
+    public void IsManualUnroll_IdentifiesManualResizeOnly(int currentHeight, int rolledHeight, int originalHeight, bool expected)
+    {
+        Assert.Equal(expected, RollUpService.IsManualUnroll(currentHeight, rolledHeight, originalHeight));
+    }
+
+    [Theory]
     [InlineData(100, 100, true)]   // top-left corner inside
     [InlineData(299, 199, true)]   // bottom-right inside (exclusive)
     [InlineData(300, 150, false)]  // right edge excluded

@@ -33,7 +33,7 @@
             <Button x:Name="HelpButton" Content="ⓘ  Help &amp; Hotkeys — start here" Click="OnHelpClicked" HorizontalAlignment="Left" />
             <TextBlock Text="Pinning + Focus Mode" FontSize="20" FontWeight="SemiBold" />
             <TextBlock TextWrapping="WrapWholeWords"
-                       Text="Ctrl+Alt+T pins the focused window always-on-top (amber border); Ctrl+Alt+G ghosts it (translucent, clicks pass through); Ctrl+Alt+F toggles Focus Mode dimming. Closing this window hides it to the tray; use Exit in the tray menu to quit." />
+                       Text="Ctrl+Alt+T pins the focused window always-on-top (amber border); Ctrl+Alt+G ghosts it (translucent, clicks pass through); Ctrl+Alt+F toggles Focus Mode dimming; Ctrl+Alt+R rolls the focused window up to its title bar (hover it to peek). Closing this window hides it to the tray; use Exit in the tray menu to quit." />
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
@@ -91,6 +91,6 @@
         </StackPanel>
 
         <TextBlock x:Name="HotkeyText" Grid.Row="7" Opacity="0.7" TextWrapping="WrapWholeWords"
-                   Text="Hotkeys: Ctrl+Alt+T pin/unpin · Ctrl+Alt+G ghost · Ctrl+Alt+F focus · Ctrl+Alt+1..9 restore workspace · Ctrl+Alt+Shift+S quick-capture · double-click tray icon reopens this window." />
+                   Text="Hotkeys: Ctrl+Alt+T pin/unpin · Ctrl+Alt+G ghost · Ctrl+Alt+F focus · Ctrl+Alt+R roll/unroll (hover to peek) · Ctrl+Alt+1..9 restore workspace · Ctrl+Alt+Shift+S quick-capture · Ctrl+Alt+Shift+T/G tabs group/ungroup · double-click tray icon reopens this window." />
     </Grid>
 </Window>

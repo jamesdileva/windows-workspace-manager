@@ -6,6 +6,17 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Roll-up could never unroll in apps that enforce a minimum window height
+  (File Explorer clamps the 34px roll target to ~236px, VS Code/Electron
+  to ~271px): the clamp was misread as a manual resize and the rolled
+  state was forgotten, so `Ctrl+Alt+R` kept re-rolling. The actual
+  post-roll height is now remembered, and peek expansions are flagged
+  before placement so they can't be misread either.
+- `Ctrl+Alt+R` was missing from the Help & Hotkeys table (and had no
+  Roll-up & Peek section) and from the Settings hotkey hints — the
+  Settings Roll/unroll button and hotkey themselves always worked.
+
 ### Planned
 - Paused after v1.3.0 (owner-directed). Backlog: code signing,
   command-line capture for relaunch fidelity, elevation helper, MSIX,

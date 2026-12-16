@@ -50,6 +50,7 @@
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+T" />
                         <TextBlock Grid.Row="0" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Pin / unpin the focused window (always on top, amber border)" />
@@ -57,18 +58,20 @@
                         <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Ghost mode: translucent + click-through (great for a reference window)" />
                         <TextBlock Grid.Row="2" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+F" />
                         <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Focus Mode on/off — dims everything except your active window" />
-                        <TextBlock Grid.Row="3" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+1 … 9" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Restore workspace 1–9 exactly as captured" />
-                        <TextBlock Grid.Row="4" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+S" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Capture the current layout as a new workspace" />
-                        <TextBlock Grid.Row="5" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+T" />
-                        <TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Group the focused window with the one you used just before (tabs)" />
-                        <TextBlock Grid.Row="6" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+G" />
-                        <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Ungroup the focused window from its tab group" />
-                        <TextBlock Grid.Row="7" Grid.Column="0" FontFamily="Consolas" Text="Ctrl/Alt + drag" />
-                        <TextBlock Grid.Row="7" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Hold Ctrl or Alt while dragging a window onto another to group them as tabs" />
-                        <TextBlock Grid.Row="8" Grid.Column="0" FontFamily="Consolas" Text="Double-click tray icon" />
-                        <TextBlock Grid.Row="8" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Open Settings" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+R" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Roll/unroll the focused window to just its title bar (hover a rolled window to peek at it)" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+1 … 9" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Restore workspace 1–9 exactly as captured" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+S" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Capture the current layout as a new workspace" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+T" />
+                        <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Group the focused window with the one you used just before (tabs)" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+G" />
+                        <TextBlock Grid.Row="7" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Ungroup the focused window from its tab group" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" FontFamily="Consolas" Text="Ctrl/Alt + drag" />
+                        <TextBlock Grid.Row="8" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Hold Ctrl or Alt while dragging a window onto another to group them as tabs" />
+                        <TextBlock Grid.Row="9" Grid.Column="0" FontFamily="Consolas" Text="Double-click tray icon" />
+                        <TextBlock Grid.Row="9" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Open Settings" />
                     </Grid>
                 </StackPanel>
 
@@ -94,6 +97,12 @@
                     <TextBlock Text="Universal App Tabs" FontSize="16" FontWeight="SemiBold" />
                     <TextBlock TextWrapping="WrapWholeWords"
                                Text="Group any apps — even different kinds — under one slim tab bar that floats above the active window. Only the selected tab is visible; click another tab (or Alt-Tab back and forth) to flip instantly, like browser tabs for any desktop apps. Use the ✕ on a tab, or Ctrl+Alt+Shift+G, to ungroup. Windows are never merged or reparented, so keyboard focus and scaling always behave natively." />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Roll-up &amp; Peek" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="WrapWholeWords"
+                               Text="Ctrl+Alt+R collapses the focused window to just its title bar (a “window shade”) so it takes up minimal screen space; press it again to restore its original size and position. Hover the mouse over a rolled window to peek — it temporarily expands to full size while hovered and slides back to the title bar when you move away. A rolled window can still be dragged (it unrolls at the new position, keeping its original height); maximized windows are restored first, minimized windows are skipped, and exiting the app restores every rolled window. Also available as the Roll/unroll button in Settings." />
                 </StackPanel>
 
                 <StackPanel Spacing="4">

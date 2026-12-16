@@ -18,7 +18,7 @@ public sealed class RollUpService
     {
         public required WindowRect Original { get; set; }
 
-        public required int RolledHeight { get; init; }
+        public required int RolledHeight { get; set; }
     }
 
     private readonly Dictionary<nint, RolledState> _rolled = new();
@@ -54,6 +54,12 @@ public sealed class RollUpService
             _rolled.Remove(handle);
             return false;
         }
+        // Many apps (Explorer, Electron/VS Code) enforce a minimum height
+        // well above the title-bar target and clamp the resize. Remember
+        // the ACTUAL rolled height, or Sync would read the clamp as a
+        // manual resize and forget the state — making unroll impossible.
+        if (TryGetVisualBounds(handle, out var afterRoll))
+            state.RolledHeight = afterRoll.Height;
         return true;
     }
 
@@ -68,8 +74,15 @@ public sealed class RollUpService
     public bool TryPeekExpand(nint handle)
     {
         if (!_rolled.TryGetValue(handle, out var state) || _peeked.Contains(handle)) return false;
-        if (!Place(handle, state.Original)) return false;
+        // Flag peeked BEFORE placing: the location-change event for this
+        // placement can be dispatched before Place returns, and Sync must
+        // not read the full-height peek as a manual unroll.
         _peeked.Add(handle);
+        if (!Place(handle, state.Original))
+        {
+            _peeked.Remove(handle);
+            return false;
+        }
         return true;
     }
 
@@ -91,18 +104,13 @@ public sealed class RollUpService
         if (!_rolled.TryGetValue(handle, out var state)) return;
         if (!TryGetVisualBounds(handle, out var current)) return;
 
-        if (_peeked.Contains(handle))
+        if (_peeked.Contains(handle) || !IsManualUnroll(current.Height, state.RolledHeight, state.Original.Height))
         {
             state.Original = SyncedOriginalRect(state.Original, current);
             return;
         }
 
-        if (current.Height != state.RolledHeight)
-        {
-            _rolled.Remove(handle); // manual resize/expand = explicit unroll
-            return;
-        }
-        state.Original = SyncedOriginalRect(state.Original, current);
+        _rolled.Remove(handle); // manual resize/expand = explicit unroll
     }
 
     public void Forget(nint handle)
@@ -149,6 +157,16 @@ public sealed class RollUpService
     /// </summary>
     public static WindowRect SyncedOriginalRect(WindowRect original, WindowRect current)
         => new(current.Left, current.Top, current.Right, current.Top + original.Height);
+
+    /// <summary>
+    /// True when a location change means the user manually resized/expanded
+    /// a rolled window (forget its state). False at the rolled height — the
+    /// actual height after placement, which min-height apps clamp well
+    /// above the requested title-bar height — and false at the original
+    /// height (a peek expansion whose peeked flag/event is in flight).
+    /// </summary>
+    public static bool IsManualUnroll(int currentHeight, int rolledHeight, int originalHeight)
+        => currentHeight != rolledHeight && currentHeight != originalHeight;
 
     public static bool ContainsPoint(WindowRect rect, int x, int y)
         => x >= rect.Left && x < rect.Right && y >= rect.Top && y < rect.Bottom;

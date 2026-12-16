@@ -5,6 +5,49 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Post-v1.3.0 fixes: roll-up unroll + Help listing
+
+**Goal (owner-reported while testing v1.3.0):** `Ctrl+Alt+R` rolled but
+would not unroll, and roll-up was missing from Help & the Settings
+hotkey hints.
+
+**Root cause (reproduced live before fixing):** apps that enforce a
+minimum height clamp the 34px roll target — File Explorer settles at
+236px, VS Code/Electron at 271px (measured). `SyncFromLocationChange`
+compared the actual height to the *requested* rolled height, read the
+clamp as a manual resize ("explicit unroll"), and deleted the rolled
+state; every later press therefore re-rolled (consecutive "Rolled up"
+log lines, never "Unrolled"). Sprint 8 verification only exercised
+Notepad, which allows the full 34px, so this never surfaced.
+
+**Fixed:**
+- `Core.RollUp.RollUpService`: remember the *actual* post-roll height
+  (`RolledHeight` now set from the placed bounds); new pure
+  `IsManualUnroll(current, rolled, original)` — state is kept at the
+  rolled height and at the original height (peek expand in flight),
+  forgotten only on a genuine manual resize; `TryPeekExpand` flags the
+  peek *before* placing (previously after), closing the same race.
+- `HelpWindow.xaml`: `Ctrl+Alt+R` row in the hotkey table + a
+  Roll-up & Peek section (Sprint 8 added the Settings button/hotkey but
+  never touched Help). `SettingsWindow.xaml`: `Ctrl+Alt+R` added to the
+  footer hotkey hint and the top description.
+- 6 new `IsManualUnroll` unit tests (109 total).
+
+**Verified:**
+- Reproduced on the old build first, live with real hotkeys/mouse and
+  rect sampling: Explorer roll→press = "Rolled up" again, stuck at
+  236px; VS Code likewise stuck at 271px. Notepad passed both cycles.
+- After fix + republish to `artifacts/publish` (old tray instance
+  exited cleanly via its Exit button first): Explorer roll→unroll ✅,
+  hover-peek→unroll ✅; VS Code roll (271px clamp)→unroll ✅,
+  peek→unroll ✅, window left at its exact original rect.
+- `dotnet build` 0 warnings; `dotnet test` 109/109 pass.
+
+**Next:** still PAUSED per owner direction; fixes are in `Unreleased`
+(no version bump) until the owner calls a release.
+
+---
+
 ## 2026-12-16 — Sprint 8: Roll-Up + Peek → v1.3.0 `.exe` (then paused)
 
 **Goal (owner-requested, final sprint before pause):** window shade +
