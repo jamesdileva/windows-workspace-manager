@@ -5,6 +5,51 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-15 — Sprint 1: Tray daemon + pinning MVP → v0.1.0 `.exe`
+
+**Goal:** First runnable app: pin any window (`Ctrl+Alt+T`), ghost it
+(`Ctrl+Alt+G`), ship a single-file exe.
+
+**Built:**
+- Solution: WinUI 3 app (x64-only, unpackaged: `WindowsPackageType=None` +
+  `WindowsAppSDKSelfContained=true` — required for a runnable single-file
+  exe on Windows App SDK 2.7; verified via a throwaway probe app first),
+  `.Core` library (CsWin32 `PInvoke` from root `NativeMethods.txt`,
+  `SetWinEventHook` tracker, `PinService`/`GhostService`, border math,
+  hotkey parsing), xUnit tests (22).
+- Tray via WinForms `NotifyIcon` through a bare `FrameworkReference`
+  (`<UseWindowsForms>` conflicts with WinUI XAML, MC6000); hidden Settings
+  window hosts `RegisterHotKey`; single-instance mutex; `%AppData%` file log;
+  graceful Exit restores every pinned/ghosted window.
+
+**Verified (automated, real keystrokes via SendInput + Win32 readback):**
+- Notepad, VS Code (Electron), File Explorer, Windows Terminal: pin
+  (`WS_EX_TOPMOST` set) → ghost (`WS_EX_LAYERED|WS_EX_TRANSPARENT`, alpha 128)
+  → unghost (styles restored) → unpin (topmost cleared), all ✅.
+- Native tint: screenshot perimeter of pinned Notepad is RGB(255,176,0)
+  (2,534 samples), absent after unpin. Note: `DwmGetWindowAttribute` query
+  for border colour returns `E_INVALIDARG` on this build (26300) — the
+  `Set` call's success + screenshot are the evidence. Frameless windows
+  (VS Code) don't render the DWM tint; pinning still works.
+- Ghost click-through: click on ghosted front window activated the window
+  behind it ✅. Second instance exits immediately (code 0) ✅. Exit button
+  (UI Automation invoke): process exits, pinned window restored ✅.
+- Settings window screenshot-checked; stale-pin prune added after a
+  transient shell flyout lingered in the list.
+- Tests: 22/22 pass (caught + fixed a right/bottom-edge sign bug in border
+  compensation before first publish).
+
+**Measurements (ADR-0001 gate):** exe 338,809,548 bytes (~323 MiB);
+idle ~154 MB working set / ~87 MB private (blank WinUI probe: ~144 MB WS —
+so our daemon adds little over the framework floor). Decision: stay on
+.NET/WinUI 3; track package-surface trimming (AI/ML/Widgets/Search/WebView2
+pulled by the WASDK meta-package) as optimisation backlog. Chrome matrix
+row pending (not installed here); elevated-window row pending manual UAC test.
+
+**Next (Sprint 2):** Focus Mode dimming (see roadmap).
+
+---
+
 ## 2026-12-15 — Sprint 0: Project bootstrap (docs, repo, decisions)
 
 **Goal:** Turn the idea blueprint into an executable plan: architecture suite,

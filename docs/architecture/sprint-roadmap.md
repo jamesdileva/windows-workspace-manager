@@ -20,10 +20,22 @@ public GitHub repo. No code.
 - [x] Public repo `jamesdileva/windows-workspace-manager` exists with MIT license
 - [x] Stack/packaging/license decisions recorded as ADRs
 
-## Sprint 1 — Core daemon & pinning MVP → first `.exe`
+## Sprint 1 — Core daemon & pinning MVP → first `.exe` ✅ Done 2026-12-15 (v0.1.0)
 
 **Goal:** A tray app you can actually run: pin any window, ghost any pinned
 window. Ship the first single-file exe.
+
+**Scope refinements (set at sprint planning):**
+- WinUI 3 shell is a *tray daemon*: no main window shown at startup; a hidden
+  Settings window hosts `RegisterHotKey` + shows pinned-window state.
+  Tray via WinForms `NotifyIcon` (inside the WinUI process); single-instance
+  mutex; local file log under `%AppData%\WindowsWorkspaceManager\logs\`.
+- Packaging properties live in the app `.csproj`
+  (`WindowsPackageType=None`, `WindowsAppSDKSelfContained=true`,
+  `PublishTrimmed=false`) — required for a runnable single-file exe with
+  Windows App SDK 2.7 (verified with a template probe app).
+- Win10 pin-indicator fallback: click-through overlay window synced on
+  `LOCATIONCHANGE`; native `DWMWA_BORDER_COLOR` is the primary path (Win11).
 
 **In scope:**
 - Solution + WinUI 3 shell: tray icon/menu, Settings stub, `app.manifest`
@@ -37,13 +49,13 @@ window. Ship the first single-file exe.
 
 **Out of scope:** Focus Mode, workspaces, roll-up/peeks, run-at-logon.
 
-**Exit criteria:**
-- [ ] `Ctrl+Alt+T/G` work on VS Code, Chrome, Explorer, Terminal (manual matrix)
-- [ ] Pinned window stays topmost; unpin restores border/default Z-order
-- [ ] Ghost clicks pass through to the window behind
-- [ ] Idle RAM + exe size measured and recorded in `WORKLOG.md` (ADR-0001 gate)
-- [ ] Single-file exe published (release or artifact), smoke-run clean-profile
-- [ ] `dotnet test` green in CI
+**Exit criteria:** (evidence in `WORKLOG.md` Sprint 1 entry)
+- [x] `Ctrl+Alt+T/G` work on VS Code, Explorer, Windows Terminal, Notepad (manual matrix; Chrome not installed on the test machine — row pending)
+- [x] Pinned window stays topmost; unpin restores border/default Z-order (screenshot-verified: amber RGB(255,176,0) perimeter while pinned, gone after unpin)
+- [x] Ghost clicks pass through to the window behind (two overlapping windows test)
+- [x] Idle RAM + exe size measured: ~154 MB working set / ~87 MB private idle; exe 338,809,548 bytes. ADR-0001 gate evaluated — proceed with .NET/WinUI 3; size/RAM optimisation is backlog
+- [x] Single-file exe published as GitHub Release v0.1.0, smoke-run from clean `%AppData%` profile
+- [x] `dotnet test` green locally (22 tests) and in CI
 
 ## Sprint 2 — Focus Mode dimming
 

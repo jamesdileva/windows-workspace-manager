@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="WindowsWorkspaceManager.PinOverlayWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Pin indicator">
+    <!-- Click-through amber frame shown only when the Win11 native border
+         tint is unavailable (Win10 fallback, docs/architecture/03).
+         Border + transparent fill; the window style makes every pixel
+         click-through (see PinOverlayWindow.xaml.cs). -->
+    <Border BorderBrush="#FFFFB300" BorderThickness="3" Background="Transparent" />
+</Window>

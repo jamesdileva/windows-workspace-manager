@@ -1,6 +1,6 @@
 # Windows Workspace Manager
 
-> **Status: Sprint 0 — documentation & repo setup.** No code yet. First working `.exe` lands at the end of Sprint 1 (tray daemon + pinning MVP). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
+> **Status: Sprint 1 complete — v0.1.0 ships a single-file `.exe`** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v0.1.0)): tray daemon with `Ctrl+Alt+T` pinning and `Ctrl+Alt+G` Ghost mode. Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
 
 A lightweight, open-source replacement for the paywalled parts of DisplayFusion, Stardock Groupy, and WindowTop — **no kernel drivers, no fragile registry hacks, no account, no telemetry.**
 
@@ -10,7 +10,7 @@ Run it from the system tray, pin windows so they always stay on top, dim everyth
 
 | Sprint | Feature | Status |
 |---|---|---|
-| 1 | System-tray daemon, global hotkeys, window pinning (`Ctrl+Alt+T`) with native Win11 border highlight, Ghost/click-through mode (`Ctrl+Alt+G`) | 🔲 Planned |
+| 1 | System-tray daemon, global hotkeys, window pinning (`Ctrl+Alt+T`) with native Win11 border highlight, Ghost/click-through mode (`Ctrl+Alt+G`) | ✅ v0.1.0 |
 | 2 | Focus Mode — monitor dimming + active-window spotlight, popup/Start-Menu aware | 🔲 Planned |
 | 3 | One-click Workspaces — capture/restore window layouts to `%AppData%`, invisible-border compensation, multi-monitor/DPI-safe | 🔲 Planned |
 | 4 (V2) | Universal App Tabs — virtual tab bar over grouped windows (no `SetParent` reparenting) | 🔲 Float |
@@ -23,15 +23,25 @@ Design decisions and the reasoning behind each feature live in [docs/architectur
 - Final distribution: a **single-file, self-contained `.exe`** — no .NET runtime to install separately
 - For building from source: [.NET 10 SDK](https://dotnet.microsoft.com/download) + Windows 11 SDK (WinUI 3 / Windows App SDK)
 
-## Build (from Sprint 1 onward)
+## Build
+
+Requires the .NET 10 SDK on Windows. The app is **x64-only** (ADR-0001/0002):
 
 ```powershell
-dotnet build -c Release
-dotnet publish src/WindowsWorkspaceManager/WindowsWorkspaceManager.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
-# → .exe in publish/
+dotnet build WindowsWorkspaceManager.sln -c Release -p:Platform=x64
+dotnet test WindowsWorkspaceManager.sln -c Release -p:Platform=x64
+
+# Single-file, self-contained exe (~339 MB; see WORKLOG.md Sprint 1 for size notes):
+dotnet publish src/WindowsWorkspaceManager/WindowsWorkspaceManager.csproj `
+  -c Release -p:Platform=x64 -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:PublishTrimmed=false `
+  -o artifacts/sprint1-exe
+# → artifacts/sprint1-exe/WindowsWorkspaceManager.exe (double-click; runs in tray)
 ```
 
-> Sprint 0 has no solution/project yet — this is the agreed target shape, kept here so the first build command is never a guess.
+Usage: focus any window → `Ctrl+Alt+T` pins it (amber border), `Ctrl+Alt+G`
+ghosts it (translucent, clicks pass through). Double-click the tray icon for
+Settings; **Exit** is in the tray menu (or the Settings window button).
 
 ## Repository layout
 

@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "WindowsWorkspaceManager (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "WindowsWorkspaceManager (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

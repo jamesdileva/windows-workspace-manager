@@ -10,9 +10,15 @@ no admin rights. Target command (wired up in Sprint 1):
 
 ```powershell
 dotnet publish src/WindowsWorkspaceManager/WindowsWorkspaceManager.csproj `
-  -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfCompile=true
+  -c Release -p:Platform=x64 -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:PublishTrimmed=false
 ```
+
+Sprint 1 measurement: 338,809,548-byte exe (~323 MiB). The size is dominated
+by the full Windows App SDK runtime pulled in by the meta-package (AI/ML/
+Widgets/Search/WebView2 components this app does not use) plus self-extract
+content — trimming the package reference surface is tracked optimisation
+backlog before v0.2, not a Sprint 1 blocker.
 
 Trimming (`PublishTrimmed`) is **off by default** — WinUI 3/XAML is
 reflection-heavy; enable only behind a full manual verification pass. If exe
