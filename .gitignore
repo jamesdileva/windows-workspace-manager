@@ -1,0 +1,49 @@
+# ===== .NET / Visual Studio / WinUI 3 =====
+bin/
+obj/
+out/
+artifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+TestResults/
+*.trx
+*.coverage
+coverage*.xml
+*.pfx
+*.snk
+
+# Build output folders that must never be committed (exe is published via Releases)
+publish/
+AppPackages/
+AppBundles/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# ===== Windows =====
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ===== Logs / local state (profiles + settings live in %AppData%, never in repo) =====
+*.log
+logs/
+profiles.json
+settings.json
+
+# ===== Misc =====
+.DS_Store
+*.tmp
+*.bak
+*~
+.idea/
