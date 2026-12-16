@@ -7,6 +7,7 @@
 | Tray icon + menu | always resident | Open Settings, workspace quick-launch list, toggle Focus, Exit. Icon communicates state (pinned/focus active). |
 | Settings window | tray menu / hotkey | Hotkeys, opacities, behaviour toggles (see `04`). Fluent/WinUI 3, follows light/dark. |
 | Workspace Picker | hotkey / tray | One-click restore; saved layouts listed with monitor summary. |
+| Help & Hotkeys | first run (once), Settings ⓘ button, tray menu | Quick start, hotkey table, per-feature explanations, tips/troubleshooting. Auto-opens once on first run (`hasSeenWelcome`), reopenable any time (Sprint 6). |
 | Pin indicator | pin/unpin | Win11: native `DWMWA_BORDER_COLOR` tint (zero lag). Win10 fallback: click-through badge overlay synced via `EVENT_OBJECT_LOCATIONCHANGE`. |
 | Dimming overlays | Focus Mode on | Monitor-level or spotlight-behind-active-window; ~120ms fade; suspended for Start Menu/Alt-Tab/taskbar. |
 | Virtual tab bar (V2) | modifier-drag group | Slim bar above the active window; inactive group windows hidden/minimised off-screen. |

@@ -30,6 +30,7 @@
         </TitleBar>
 
         <StackPanel Grid.Row="1" Spacing="4">
+            <Button x:Name="HelpButton" Content="ⓘ  Help &amp; Hotkeys — start here" Click="OnHelpClicked" HorizontalAlignment="Left" />
             <TextBlock Text="Pinning + Focus Mode" FontSize="20" FontWeight="SemiBold" />
             <TextBlock TextWrapping="WrapWholeWords"
                        Text="Ctrl+Alt+T pins the focused window always-on-top (amber border); Ctrl+Alt+G ghosts it (translucent, clicks pass through); Ctrl+Alt+F toggles Focus Mode dimming. Closing this window hides it to the tray; use Exit in the tray menu to quit." />
@@ -62,6 +63,8 @@
                 <Button x:Name="UngroupButton" Content="Ungroup (Ctrl+Alt+Shift+G)" Click="OnUngroupClicked" />
             </StackPanel>
             <ListView x:Name="PinnedList" SelectionMode="None" />
+            <TextBlock x:Name="PinnedEmptyHint" Opacity="0.7" TextWrapping="WrapWholeWords"
+                       Text="No pinned windows yet — focus any window and press Ctrl+Alt+T to pin it always-on-top." />
         </StackPanel>
 
         <StackPanel Grid.Row="6" Spacing="6">

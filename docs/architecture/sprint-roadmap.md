@@ -176,6 +176,20 @@ features. (Requested by owner 2026-12-16; runs last, after Sprint 4.)
 - [x] Docs audit applied (README version/screenshots, 02/05/06 architecture updates, CHANGELOG 1.0.0)
 - [x] Shipped as v1.0.0 (single-file exe, CI green)
 
+## Sprint 6 — Help & Onboarding (usability) ✅ Done 2026-12-16 (v1.1.0)
+
+**Goal:** Make every feature and hotkey discoverable without external docs.
+
+**Scope refinements (owner-directed):**
+- A dedicated **Help & Hotkeys window** (quick start, hotkey table,
+  per-feature sections, tips, troubleshooting) — reopenable any time via
+  the Settings **ⓘ Help & Hotkeys** button and the tray menu (owner:
+  "repeatable if possible").
+- **First-run welcome:** Help auto-opens once on first launch
+  (`HasSeenWelcome` in settings.json), then never auto-opens again;
+  the button/tray entry remains the permanent way back.
+- Settings polish: pinned-list empty-state hint.
+
 ---
 
 ## Future / backlog (unscheduled)

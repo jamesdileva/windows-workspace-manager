@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="WindowsWorkspaceManager.HelpWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="Windows Workspace Manager — Help &amp; Hotkeys"
+    mc:Ignorable="d">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid Padding="20" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TitleBar x:Name="AppTitleBar" Grid.Row="0" Title="Help &amp; Hotkeys">
+            <TitleBar.IconSource>
+                <ImageIconSource ImageSource="Assets/AppIcon.ico" />
+            </TitleBar.IconSource>
+        </TitleBar>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16" Padding="0,0,12,8">
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Welcome to Windows Workspace Manager" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="WrapWholeWords" Opacity="0.85"
+                               Text="This app lives in your system tray (near the clock) — it has no main window. Everything is driven by the hotkeys below, the tray menu (right-click the icon), and Settings (double-click the tray icon). This window is also the first-run welcome: close it any time and reopen it from Settings → Help &amp; Hotkeys or the tray menu." />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Quick start (60 seconds)" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="WrapWholeWords" Text="1. Click any window, then press Ctrl+Alt+T — it stays on top with an amber border." />
+                    <TextBlock TextWrapping="WrapWholeWords" Text="2. Press Ctrl+Alt+F to dim everything except the window you're using. Press it again to turn dimming off." />
+                    <TextBlock TextWrapping="WrapWholeWords" Text="3. Arrange your desktop the way you like, press Ctrl+Alt+Shift+S to save that layout, then Ctrl+Alt+1 to bring it back any time." />
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                    <TextBlock Text="All hotkeys" FontSize="16" FontWeight="SemiBold" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="230" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+T" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Pin / unpin the focused window (always on top, amber border)" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+G" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Ghost mode: translucent + click-through (great for a reference window)" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+F" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Focus Mode on/off — dims everything except your active window" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+1 … 9" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Restore workspace 1–9 exactly as captured" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+S" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Capture the current layout as a new workspace" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+T" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Group the focused window with the one you used just before (tabs)" />
+                        <TextBlock Grid.Row="6" Grid.Column="0" FontFamily="Consolas" Text="Ctrl+Alt+Shift+G" />
+                        <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Ungroup the focused window from its tab group" />
+                        <TextBlock Grid.Row="7" Grid.Column="0" FontFamily="Consolas" Text="Ctrl/Alt + drag" />
+                        <TextBlock Grid.Row="7" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Hold Ctrl or Alt while dragging a window onto another to group them as tabs" />
+                        <TextBlock Grid.Row="8" Grid.Column="0" FontFamily="Consolas" Text="Double-click tray icon" />
+                        <TextBlock Grid.Row="8" Grid.Column="1" TextWrapping="WrapWholeWords" Text="Open Settings" />
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Pinning &amp; Ghost mode" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="WrapWholeWords"
+                               Text="Pinning keeps a window above all others — perfect for a video, chat, or notes next to your work, and it survives other always-on-top windows trying to steal the top spot. Ghost mode (on a pinned window) makes it translucent and lets clicks pass straight through it to the app behind. Press the same hotkey again to undo either one; exiting the app restores every window." />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Focus Mode" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="WrapWholeWords"
+                               Text="Dims everything except what you're working on, with a smooth ~120 ms fade. Spotlight scope puts the dim layer directly behind your active window (popups, menus and dialogs always stay bright); Per-monitor scope dims whole inactive monitors. Dim strength is adjustable in Settings (20–80%). Dimming pauses automatically for the Start menu, Search, and taskbar so system UI is never obscured — and it never intercepts clicks." />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Workspaces" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="WrapWholeWords"
+                               Text="Arrange your desktop once — apps side by side, stacked, across monitors — then capture it. Restoring brings every window back to its exact spot, re-launching closed apps and placing them for you; already-running apps are reused by default (toggle in Settings). Capture while every window you care about is visible (minimized windows are skipped). Settings and profiles live in %AppData%\WindowsWorkspaceManager and are never uploaded anywhere." />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Universal App Tabs" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="WrapWholeWords"
+                               Text="Group any apps — even different kinds — under one slim tab bar that floats above the active window. Only the selected tab is visible; click another tab (or Alt-Tab back and forth) to flip instantly, like browser tabs for any desktop apps. Use the ✕ on a tab, or Ctrl+Alt+Shift+G, to ungroup. Windows are never merged or reparented, so keyboard focus and scaling always behave natively." />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Good to know" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="WrapWholeWords" Text="• If a hotkey does nothing, another app probably owns that shortcut — Settings will say so at startup, and the log in %AppData%\WindowsWorkspaceManager\logs\app.log has details." />
+                    <TextBlock TextWrapping="WrapWholeWords" Text="• Administrator (elevated) windows can't be pinned, moved, or dimmed around by a normal app — Windows security (UIPI) blocks it. You'll get a one-time warning and everything else still works." />
+                    <TextBlock TextWrapping="WrapWholeWords" Text="• Relaunched apps open with their default/start documents — actual command lines and open-file contents aren't captured." />
+                    <TextBlock TextWrapping="WrapWholeWords" Text="• Closing Settings hides it to the tray; use Exit (tray menu or the Settings button) to quit the app — all windows are restored on exit." />
+                </StackPanel>
+
+                <TextBlock Opacity="0.65" TextWrapping="WrapWholeWords"
+                           Text="Reopen this window any time: Settings → ⓘ Help &amp; Hotkeys, or right-click the tray icon → Help &amp; Hotkeys." />
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

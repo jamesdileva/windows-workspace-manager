@@ -1,10 +1,14 @@
 # Windows Workspace Manager
 
-> **Status: v1.0.0 shipped** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v1.0.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), and Universal App Tabs (virtual tab bar) — after the Sprint 5 polish + audit pass. Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
+> **Status: v1.1.0 shipped** ([GitHub Release](https://github.com/jamesdileva/windows-workspace-manager/releases/tag/v1.1.0)): tray daemon with pinning (`Ctrl+Alt+T`), Ghost mode (`Ctrl+Alt+G`), Focus Mode (`Ctrl+Alt+F`), one-click Workspaces (`Ctrl+Alt+1..9`), Universal App Tabs (virtual tab bar), and a first-run **Help & Hotkeys** welcome window (reopenable any time from Settings or the tray). Track progress in [docs/architecture/sprint-roadmap.md](docs/architecture/sprint-roadmap.md) and [WORKLOG.md](WORKLOG.md).
 
 ![Settings](docs/images/settings.png)
 
-*Settings: pinning/ghost actions, Focus Mode scope + dim strength, tab grouping, and workspaces.*
+*Settings: Help button up top, pinning/ghost actions, Focus Mode scope + dim strength, tab grouping, and workspaces.*
+
+![Help & Hotkeys](docs/images/help.png)
+
+*Help & Hotkeys: quick start, the full hotkey table, per-feature explanations, tips, and troubleshooting. Opens once on first run; reopen via Settings → ⓘ Help & Hotkeys or the tray menu.*
 
 ![Tab bar](docs/images/tabbar.png)
 

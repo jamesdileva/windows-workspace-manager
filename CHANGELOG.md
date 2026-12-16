@@ -10,6 +10,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - Post-1.0 backlog: code signing, command-line capture for relaunch fidelity,
   run-at-logon toggle (see sprint-roadmap.md).
 
+## [1.1.0] - 2026-12-16
+
+Help & onboarding (Sprint 6).
+
+### Added
+- **Help & Hotkeys** window: quick start, full hotkey table, per-feature
+  explanations (pinning/ghost, focus scopes, workspaces, tabs), tips and
+  troubleshooting. Shown once on first run (persisted `hasSeenWelcome`);
+  reopen any time via Settings → ⓘ Help & Hotkeys or the tray menu.
+- Pinned-windows empty-state hint in Settings.
+
+### Fixed
+- Settings window height (520 → 660) so the new Help row no longer
+  collapses the Pinned/Tabs section.
+
 ## [1.0.0] - 2026-12-16
 
 Polish Pass + Audit release (Sprint 5). No new features; hardening,

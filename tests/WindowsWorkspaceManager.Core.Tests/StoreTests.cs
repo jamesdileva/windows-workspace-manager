@@ -74,6 +74,20 @@ public class StoreTests : IDisposable
     }
 
     [Fact]
+    public void Settings_HasSeenWelcome_RoundTripsAndDefaultsFalse()
+    {
+        var path = PathFor("settings.json");
+        SettingsStore.Save(path, new AppSettings { HasSeenWelcome = true });
+        Assert.True(SettingsStore.Load(path).HasSeenWelcome);
+
+        // Pre-Sprint-6 settings file (no such field) loads as not-seen.
+        File.WriteAllText(path, """{"schemaVersion":1,"focusOpacityPercent":40}""");
+        var upgraded = SettingsStore.Load(path);
+        Assert.False(upgraded.HasSeenWelcome);
+        Assert.Equal(40, upgraded.FocusOpacityPercent);
+    }
+
+    [Fact]
     public void Settings_OutOfRangeOpacity_IsClamped()
     {
         var path = PathFor("settings.json");

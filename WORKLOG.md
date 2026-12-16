@@ -5,6 +5,38 @@ decisions). Each entry: goal, what changed, how it was verified, what's next.
 
 ---
 
+## 2026-12-16 — Sprint 6: Help & Onboarding → v1.1.0 `.exe`
+
+**Goal (owner-directed):** Make every feature and hotkey discoverable.
+Help window + first-run welcome that is **repeatable** — reopenable any
+time via Settings ⓘ button or tray menu.
+
+**Built:**
+- `HelpWindow`: welcome/quick-start, full hotkey table (mono keys),
+  per-feature sections (pin/ghost, focus scopes, workspaces, tabs),
+  good-to-know limits (UIPI, hotkey conflicts, capture-while-visible),
+  reopen hint footer.
+- Wiring: auto-opens once when `hasSeenWelcome` is false (fresh installs
+  and upgrades from pre-field settings both see it exactly once;
+  persisted immediately), Settings **ⓘ Help & Hotkeys** button, tray
+  **Help & Hotkeys** menu item. Pinned-list empty-state hint added.
+- Settings height 520 → 660 (the Help row collapsed the Pinned/Tabs row
+  at the old height — found via README screenshot audit, verified fixed).
+- `AppSettings.HasSeenWelcome` (additive schema v1) + unit tests
+  (round-trip + pre-field file loads as not-seen). 81 tests pass.
+
+**Verified live (fresh data dir):**
+- First launch: Help auto-opens, `hasSeenWelcome: true` persisted ✅
+- Relaunch: Help does **not** auto-open ✅
+- Settings ⓘ button (UI Automation invoke): Help reopens; closes cleanly ✅
+- Screenshots retaken clean for README (`docs/images/help.png`,
+  refreshed `settings.png`); browsers restored after minimize-for-shot.
+
+**Next:** post-1.0 backlog (roadmap): code signing, command-line capture
+for relaunch fidelity, run-at-logon.
+
+---
+
 ## 2026-12-16 — Sprint 5: Polish Pass + Audit (final) → v1.0.0 `.exe`
 
 **Goal:** Hardening sweep over Sprints 1–4, no new features. Ship v1.0.0.

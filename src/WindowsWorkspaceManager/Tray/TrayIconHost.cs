@@ -24,6 +24,7 @@ public sealed class TrayIconHost : IDisposable
     {
         _menu = new ContextMenuStrip();
         _menu.Items.Add("Settings", null, (_, _) => SettingsRequested?.Invoke());
+        _menu.Items.Add("Help & Hotkeys", null, (_, _) => HelpRequested?.Invoke());
         _menu.Items.Add("Pin foreground window\tCtrl+Alt+T", null, (_, _) => PinForegroundRequested?.Invoke());
         _menu.Items.Add("Ghost foreground window\tCtrl+Alt+G", null, (_, _) => GhostForegroundRequested?.Invoke());
         _focusItem = new ToolStripMenuItem("Focus Mode\tCtrl+Alt+F", null, (_, _) => FocusToggleRequested?.Invoke())
@@ -46,6 +47,8 @@ public sealed class TrayIconHost : IDisposable
     }
 
     public event Action? SettingsRequested;
+
+    public event Action? HelpRequested;
 
     public event Action? PinForegroundRequested;
 

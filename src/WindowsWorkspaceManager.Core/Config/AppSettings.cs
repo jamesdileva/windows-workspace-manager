@@ -17,6 +17,13 @@ public sealed record AppSettings
     /// <summary>Workspace restore: reuse running windows instead of launching fresh copies.</summary>
     public bool ReuseExistingWindows { get; init; } = true;
 
+    /// <summary>
+    /// Whether the first-run Help welcome has been shown. Additive in schema
+    /// v1: settings files predating this field load as false, so upgrading
+    /// users see the welcome once and can reopen Help any time thereafter.
+    /// </summary>
+    public bool HasSeenWelcome { get; init; }
+
     /// <summary>Clamp/normalise after load (missing or out-of-range fields take safe defaults).</summary>
     public AppSettings Normalized() => this with
     {

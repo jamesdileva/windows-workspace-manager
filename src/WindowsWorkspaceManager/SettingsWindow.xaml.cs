@@ -19,7 +19,10 @@ public sealed partial class SettingsWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.SetIcon("Assets/AppIcon.ico");
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(680, 520));
+        // 660 (was 520): Sprint 6 added the Help button row; at 520 the
+        // star-sized Pinned/Tabs row collapsed and clipped (found via
+        // README screenshot audit).
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(680, 660));
 
         Handle = WindowNative.GetWindowHandle(this);
 
@@ -64,6 +67,8 @@ public sealed partial class SettingsWindow : Window
     /// <summary>Arg: reuse-running-windows toggle.</summary>
     public event Action<bool>? ReuseWindowsChanged;
 
+    public event Action? HelpRequested;
+
     public event Action? GroupRequested;
 
     public event Action? UngroupRequested;
@@ -96,6 +101,7 @@ public sealed partial class SettingsWindow : Window
     public void RefreshPinnedList(IReadOnlyList<string> items)
     {
         PinnedList.ItemsSource = items;
+        PinnedEmptyHint.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void OnPinClicked(object sender, RoutedEventArgs e) => PinForegroundRequested?.Invoke();
@@ -125,6 +131,8 @@ public sealed partial class SettingsWindow : Window
 
     private void OnReuseToggled(object sender, RoutedEventArgs e)
         => ReuseWindowsChanged?.Invoke(ReuseToggle.IsOn);
+
+    private void OnHelpClicked(object sender, RoutedEventArgs e) => HelpRequested?.Invoke();
 
     private void OnGroupClicked(object sender, RoutedEventArgs e) => GroupRequested?.Invoke();
 

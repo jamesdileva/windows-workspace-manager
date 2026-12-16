@@ -36,6 +36,7 @@ public partial class App : Application
     private FocusController? _focus;
     private WorkspaceService? _workspaces;
     private TabGroupController? _tabs;
+    private HelpWindow? _help;
 
     private AppSettings _appSettings = new();
     private List<WorkspaceProfile> _profiles = new();
@@ -97,11 +98,13 @@ public partial class App : Application
 
         _tray = new TrayIconHost();
         _tray.SettingsRequested += () => _settings?.ShowWindow();
+        _tray.HelpRequested += ShowHelp;
         _tray.PinForegroundRequested += () => TogglePin(WindowQueries.GetForegroundWindowHandle());
         _tray.GhostForegroundRequested += () => ToggleGhost(WindowQueries.GetForegroundWindowHandle());
         _tray.FocusToggleRequested += () => _focus?.Toggle();
         _tray.ExitRequested += ExitApp;
 
+        _settings.HelpRequested += ShowHelp;
         _settings.PinForegroundRequested += () => TogglePin(_lastExternalForeground);
         _settings.GhostForegroundRequested += () => ToggleGhost(_lastExternalForeground);
         _settings.FocusToggleRequested += () => _focus?.Toggle();
@@ -214,6 +217,31 @@ public partial class App : Application
                 "Windows Workspace Manager",
                 "Running in the tray. Ctrl+Alt+T pin · Ctrl+Alt+G ghost · Ctrl+Alt+F focus · Ctrl+Alt+1..9 workspaces. Double-click the tray icon for Settings.");
         }
+
+        // First-run welcome (once): auto-open Help; reopenable any time via
+        // the Settings ⓘ button or tray menu (owner-directed repeatability).
+        if (isFirstRun || !_appSettings.HasSeenWelcome)
+        {
+            ShowHelp();
+            if (!_appSettings.HasSeenWelcome)
+            {
+                _appSettings = _appSettings with { HasSeenWelcome = true };
+                SaveSettings();
+            }
+        }
+    }
+
+    private void ShowHelp()
+    {
+        if (_help is not null)
+        {
+            _help.Activate();
+            return;
+        }
+        _help = new HelpWindow();
+        _help.Closed += (_, _) => _help = null;
+        _help.Activate();
+        FileLogger.Info("Help window opened.");
     }
 
     private void RegisterHotkeyOrWarn(string chordText, int expectedId)
@@ -443,6 +471,9 @@ public partial class App : Application
         try { _pins.UnpinAll(); } catch { }
         foreach (var handle in _overlays.Keys.ToArray()) CloseOverlay(handle);
         try { _tray?.Dispose(); } catch { }
+
+        try { _help?.Close(); } catch { }
+        _help = null;
 
         if (_settings is not null)
         {
